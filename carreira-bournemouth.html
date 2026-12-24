@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Carreira Bournemouth</title>
+<style>
+:root{--bg:#0f1012;--card:#1b1d21;--card2:#24272c;--line:#2e3137;--tx:#f2f3f5;--mut:#8d929c;--ac:#1f8fff;--red:#e5383b;--green:#2fbf71;--yel:#f5c518}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--tx);font:14px/1.35 system-ui,-apple-system,Roboto,sans-serif;padding-bottom:76px}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:10px;padding:10px 14px;max-width:720px;margin:auto}
+.top b{font-size:16px}.top small{display:block;color:var(--mut)}
+.adv{margin-left:auto}.top .btn{white-space:nowrap;padding:8px 11px}
+main{max-width:720px;margin:auto;padding:8px}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;color:var(--mut);padding:8px 0;font-size:11px}
+nav button span{display:block;font-size:19px}
+nav button.on{color:var(--ac)}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{background:var(--ac);border:0;border-radius:18px;padding:8px 14px;font-weight:600;color:#fff}
+.btn.g{background:var(--card2);color:var(--tx)}.btn.r{background:var(--red)}.btn.s{padding:4px 10px;font-size:12px}
+input,select,textarea{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:8px;width:100%;min-width:0}
+label{display:block;color:var(--mut);font-size:12px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
+.chips button{white-space:nowrap;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 12px;color:var(--mut)}
+.chips button.on{background:var(--tx);color:#000;border-color:var(--tx)}
+.card{background:var(--card);border-radius:12px;margin-bottom:8px;overflow:hidden}
+.card h3{font-size:13px;padding:10px 12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}
+.card h3 span{color:var(--mut);font-weight:400}
+.pad{padding:10px 12px}
+.m{display:grid;grid-template-columns:46px 1fr auto 1fr;align-items:center;gap:6px;padding:11px 8px;border-bottom:1px solid var(--line);cursor:pointer}
+.m .d{font-size:11px;color:var(--mut);text-align:center}
+.m .h{display:flex;justify-content:flex-end;align-items:center;gap:6px;text-align:right}
+.m .a{display:flex;align-items:center;gap:6px}
+.m .sc{font-weight:700;font-size:15px;min-width:46px;text-align:center}
+.cr{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font-size:8px;font-weight:800;flex:none;border:1px solid #fff3}
+.me{background:#1f8fff14}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+td,th{padding:8px 3px;text-align:center;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:500}
+td.l,th.l{text-align:left}
+.z{display:inline-block;width:3px;height:16px;vertical-align:middle;margin-right:4px}
+.row{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line)}
+.row .g{flex:1;min-width:0}.row small{color:var(--mut);display:block}
+.ov{background:var(--card2);border-radius:6px;padding:2px 6px;font-weight:700;font-size:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+#sheet{position:fixed;inset:0;background:#000a;z-index:20;display:none;align-items:flex-end;justify-content:center}
+#sheet>div{background:var(--bg);width:100%;max-width:720px;max-height:94vh;overflow:auto;border-radius:16px 16px 0 0;padding:10px 10px 30px}
+.x{float:right}
+.score{display:grid;grid-template-columns:1fr auto 1fr;text-align:center;gap:8px;align-items:center;padding:14px 8px}
+.score .n{font-size:34px;font-weight:800}
+.ev{display:flex;gap:8px;padding:7px 12px;border-bottom:1px solid var(--line);align-items:center}
+.ev.a{flex-direction:row-reverse;text-align:right}
+.ev div.g{flex:1}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#toast{position:fixed;left:12px;right:12px;bottom:86px;background:var(--tx);color:#000;border-radius:10px;padding:10px 14px;z-index:30;display:none;text-align:center}
+.note{color:var(--mut);font-size:12px;padding:6px 4px}
+</style>
+</head>
+<body>
+<header><div class="top" id="top"></div></header>
+<main id="main"></main>
+<nav id="nav"></nav>
+<div id="sheet"><div id="sb"></div></div>
+<div id="toast"></div>
+<script>
+"use strict";
+const KEY="carreiraBOU_v1",ME="Bournemouth";
+/* ===== DADOS ===== */
+const L={
+PL:{n:"Premier League",s:"Arsenal:88,Manchester City:87,Brighton:80,Liverpool:86,Leeds United:77,Brentford:78,Aston Villa:81,Newcastle:81,Hull City:74,Chelsea:83,Bournemouth:79,Tottenham:81,Nottingham Forest:77,Everton:77,Coventry City:72,Sunderland:75,Fulham:76,Crystal Palace:76,Ipswich Town:73,Manchester United:81"},
+CH:{n:"Championship",s:"West Ham:75,Burnley:70,Wolves:72,Birmingham,Blackburn,Bolton,Bristol City,Cardiff,Charlton,Derby,Lincoln City,Middlesbrough:71,Millwall,Norwich,Portsmouth,Preston,QPR,Sheffield United:70,Stoke,Southampton:71,Swansea,Watford,West Brom,Wrexham"},
+L1:{n:"League One",s:"AFC Wimbledon,Barnsley,Blackpool,Bradford,Bromley,Burton,Cambridge,Doncaster,Huddersfield,Leicester:68,Leyton Orient,Luton,Mansfield,MK Dons,Notts County,Oxford United,Peterborough,Plymouth,Reading,Sheffield Wednesday,Stevenage,Stockport,Wigan,Wycombe"},
+L2:{n:"League Two",s:"Accrington,Barnet,Bristol Rovers,Cheltenham,Chesterfield,Colchester,Crawley,Crewe,Exeter,Fleetwood,Gillingham,Grimsby,Newport,Northampton,Oldham,Port Vale,Rochdale,Rotherham,Salford,Shrewsbury,Swindon,Tranmere,Walsall,York City"},
+ES:{n:"La Liga",s:"Barcelona:88,Real Madrid:88,Atlético Madrid:83,Athletic:79,Villarreal:79,Betis:78,Real Sociedad:77,Celta:76,Sevilla:75,Valencia:75,Alavés,Deportivo,Elche,Espanyol,Getafe,Levante,Málaga,Osasuna,Racing Santander,Rayo Vallecano"},
+IT:{n:"Serie A",s:"Inter:86,Napoli:83,Milan:82,Juventus:82,Roma:81,Atalanta:80,Como:79,Lazio:77,Bologna:77,Fiorentina:77,Torino,Udinese,Genoa,Cagliari,Parma,Sassuolo,Lecce,Venezia,Monza,Frosinone"},
+DE:{n:"Bundesliga",s:"Bayern:90,Dortmund:82,Leverkusen:81,Leipzig:80,Stuttgart:79,Frankfurt:78,Hoffenheim,Freiburg,Mainz,Union Berlin,Gladbach,Werder Bremen,Augsburg,Köln,Hamburgo,Schalke,Elversberg,Paderborn"},
+FR:{n:"Ligue 1",s:"PSG:90,Marseille:79,Monaco:79,Lens:78,Lille:78,Lyon:78,Rennes:76,Strasbourg:76,Nice,Brest,Toulouse,Auxerre,Angers,Le Havre,Lorient,Paris FC,Troyes,Le Mans"},
+PT:{n:"Liga Portugal",s:"Porto:82,Benfica:82,Sporting:82,Braga:77,Famalicão,Gil Vicente,Moreirense,Arouca,Vitória SC,Estoril,Alverca,Estrela Amadora,Casa Pia,Rio Ave,Santa Clara,Nacional,Marítimo,Académico de Viseu"},
+NL:{n:"Eredivisie",s:"PSV:81,Ajax:78,Feyenoord:79,AZ:76,Twente,Utrecht,NEC,Groningen,Heerenveen,Sparta Rotterdam,Go Ahead Eagles,Fortuna Sittard,PEC Zwolle,Excelsior,Telstar,ADO Den Haag,Cambuur,Willem II"},
+SC:{n:"Escocesa",s:"Celtic:76,Rangers:75,Hearts,Hibernian,Aberdeen,Motherwell,Dundee United,Dundee,Falkirk,Kilmarnock,St Mirren,St Johnstone"},
+BR:{n:"Brasileirão 2027",s:"Flamengo:82,Palmeiras:81,Cruzeiro:77,Fluminense:75,Bahia:75,Atlético-MG:75,São Paulo:75,Corinthians:75,Athletico-PR:74,Bragantino:73,Vasco:73,Santos:73,Grêmio:74,Mirassol:73,Coritiba,Vitória,Fortaleza,Juventude,Novorizontino,Vila Nova"}};
+const DEF={CH:66,L1:61,L2:56,ES:73,IT:73,DE:74,FR:73,PT:70,NL:71,SC:67,BR:70,PL:75};
+const EXTRA={"Real Sociedad":77,"Sturm Graz":72,"Sparta Praga":72,"Viktoria Plzen":72,"Lillestrøm":66,"H. Beer-Sheva":68};
+/* base PL após 16 rodadas: J V E D GP GC */
+const PLBASE={"Arsenal":[16,11,4,1,28,14],"Manchester City":[16,9,4,3,32,21],"Brighton":[16,9,3,4,32,11],"Liverpool":[16,8,5,3,23,16],"Leeds United":[16,7,6,3,22,12],"Brentford":[16,6,7,3,29,17],"Aston Villa":[16,6,7,3,29,23],"Newcastle":[16,7,4,5,25,21],"Hull City":[16,6,6,4,22,16],"Chelsea":[16,7,2,7,30,29],"Bournemouth":[16,6,5,5,22,22],"Tottenham":[16,5,5,6,17,17],"Nottingham Forest":[16,4,6,6,17,21],"Everton":[16,4,6,6,18,23],"Coventry City":[16,5,1,10,17,34],"Sunderland":[16,3,5,8,14,25],"Fulham":[16,2,7,7,15,23],"Crystal Palace":[16,3,3,10,22,38],"Ipswich Town":[16,3,3,10,18,35],"Manchester United":[16,2,5,9,21,35]};
+/* nº|nome|pos|idade|país|força|salário £/sem (est.)|fim contrato|J|G|A|CA */
+const SQUAD=`1|Đorđe Petrović|GOL|27|SRB|80|60000|2030|11|0|0|0
+20|Michele Di Gregorio|GOL|29|ITA|79|70000|2027|0|0|0|0
+17|Fraser Forster|GOL|38|ENG|70|25000|2027|0|0|0|0
+55|Mack Allan|GOL|22|ENG|60|4000|2027|0|0|0|0
+3|Adrien Truffert|LAT|25|FRA|80|60000|2030|11|0|1|2
+6|Julio Soler|LAT|21|ARG|73|30000|2030|1|0|0|0
+15|Adam Smith|LAT|35|ENG|73|35000|2027|11|0|0|4
+24|Juanlu Sánchez|LAT|23|ESP|77|45000|2031|1|0|0|0
+2|Julián Araujo|LAT|25|MEX|73|30000|2029|0|0|0|0
+28|Max Aarons|LAT|26|ENG|71|30000|2028|0|0|0|0
+14|António Silva|ZAG|23|POR|81|80000|2031|11|1|0|4
+5|James Hill|ZAG|24|ENG|78|35000|2029|11|0|2|1
+18|Bafodé Diakité|ZAG|25|FRA|78|60000|2030|5|0|0|0
+44|Veljko Milosavljević|ZAG|19|SRB|72|20000|2030|0|0|0|0
+4|Lewis Cook|VOL|29|ENG|77|60000|2028|11|0|1|3
+12|Tyler Adams|VOL|27|USA|80|75000|2029|11|0|0|3
+8|Alex Scott|MEI|23|ENG|81|60000|2030|6|1|1|2
+10|Ryan Christie|MEI|31|SCO|76|50000|2029|10|0|0|3
+27|Alex Tóth|MEI|21|HUN|73|25000|2030|2|0|0|0
+16|Marcus Tavernier|PON|27|ENG|82|70000|2029|11|6|1|4
+19|Justin Kluivert|MEI|27|NED|80|80000|2028|9|3|2|1
+7|David Brooks|PON|29|WAL|75|45000|2027|5|0|0|1
+11|Ben Gannon-Doak|PON|21|SCO|75|45000|2030|8|0|0|0
+21|Amine Adli|PON|26|MAR|77|70000|2030|4|1|0|0
+37|Rayan|PON|20|BRA|80|55000|2031|11|1|0|0
+9|Evanilson|ATA|27|BRA|81|90000|2029|11|6|4|1
+22|Eli Junior Kroupi|ATA|20|FRA|78|35000|2030|4|0|1|0
+30|Álvaro Rodríguez|ATA|22|URU|75|40000|2031|6|0|0|0
+29|Daniel Jebbison|ATA|23|CAN|69|20000|2028|3|0|0|0`;
+const XI=[1,15,5,14,3,12,8,16,19,37,9];
+/* ===== UTIL ===== */
+let S,tab="jogos",comp="BOU",round=null,tcomp="PL",scomp="PL",cur=null,view="prox",pcomp="ALL",fper="atual",editEv=null,editFin=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[rnd(0,a.length-1)];
+const addDays=(d,n)=>{const t=new Date(d+"T12:00:00Z");t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)};
+const br=d=>d.slice(8,10)+"/"+d.slice(5,7);
+const money=v=>(v<0?"-":"")+"£"+(Math.abs(v)>=1e6?(Math.abs(v)/1e6).toFixed(1)+"M":Math.round(Math.abs(v)/1e3)+"k");
+const CN={EL:"Europa League",EFL:"Copa da Liga",FA:"FA Cup",AM:"Amistosos"};
+const compName=c=>S.leagues[c]?.n||CN[c]||c;
+function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",2600)}
+let dirty=0;
+function save(force){if(S.auto===false&&force!==true){dirty=1;return}try{localStorage.setItem(KEY,JSON.stringify(S));dirty=0}catch(e){dirty=1;if(!save.w){save.w=1;toast("O navegador não deixou salvar. Use Clube › Exportar save.")}}}
+function crest(t){let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))%360;const bg=t===ME?"linear-gradient(90deg,#d71920 50%,#111 50%)":`hsl(${h} 55% 38%)`;return `<i class="cr" style="background:${bg};font-style:normal">${esc(t.replace(/[^A-Za-zÀ-ÿ ]/g,"").split(" ").map((w,i,a)=>a.length>1?w[0]:w.slice(0,3)).join("").slice(0,3).toUpperCase())}</i>`}
+const str=t=>t===ME?myStr():(S.str[t]??EXTRA[t]??64);
+function myStr(){const xi=lineup();return xi.length?xi.reduce((a,p)=>a+p.ov,0)/xi.length+(S.morale-70)/20:70}
+const out=(p,d)=>p.loan||(p.inj&&p.inj>d)||p.susp>0;
+function lineup(){const av=S.squad.filter(p=>!out(p,S.date));let xi=av.filter(p=>p.xi).slice(0,11);
+ if(xi.length<11){const rest=av.filter(p=>!xi.includes(p)).sort((a,b)=>b.ov-a.ov);
+  if(!xi.some(p=>p.pos==="GOL")){const g=rest.find(p=>p.pos==="GOL");if(g)xi.push(g)}
+  for(const p of rest){if(xi.length>=11)break;if(p.pos!=="GOL"&&!xi.includes(p))xi.push(p)}}
+ return xi}
+/* ===== CALENDÁRIO ===== */
+let nid=1;
+function mk(c,r,d,h,a,extra){const m=Object.assign({id:S.nid++,c,r,d,h,a,hs:null,as:null,ev:[]},extra||{});S.matches.push(m);return m}
+function roundRobin(teams){const t=[...teams].sort(()=>Math.random()-.5);if(t.length%2)t.push(null);const n=t.length,rs=[];
+ for(let r=0;r<n-1;r++){const g=[];for(let i=0;i<n/2;i++){let a=t[i],b=t[n-1-i];if(a&&b)g.push((r+i)%2?[b,a]:[a,b])}rs.push(g);t.splice(1,0,t.pop())}
+ return rs.concat(rs.map(g=>g.map(([a,b])=>[b,a])))}
+function genLeague(code,start,end){const lg=S.leagues[code];let rs=roundRobin(lg.teams);
+ if(code==="SC")rs=rs.concat(rs.slice(0,11));
+ const span=(new Date(end)-new Date(start))/864e5;
+ rs.forEach((g,i)=>{const d=addDays(start,Math.round(i*span/(rs.length-1)));g.forEach(([h,a])=>mk(code,i+1,d,h,a))})}
+const PLFIX=`12-26 Tottenham A,12-30 Crystal Palace A,01-02 Aston Villa H,01-06 Brighton A,01-16 Ipswich Town H,01-23 Nottingham Forest A,01-30 Fulham H,02-06 Leeds United A,02-10 Aston Villa A,02-20 Crystal Palace H,02-27 Coventry City A,03-03 Tottenham H,03-13 Newcastle H,03-20 Brentford A,04-10 Manchester City H,04-17 Everton A,04-24 Arsenal H,05-01 Hull City A,05-08 Manchester United H,05-15 Sunderland A,05-23 Chelsea H,05-30 Liverpool A`;
+function genPLRest(){const seen={};
+ PLFIX.split(",").forEach((s,i)=>{const [d,...w]=s.split(" ");const v=w.pop(),op=w.join(" ");const r=17+i,date=(d[0]==="1"?"2026-":"2027-")+d;
+  mk("PL",r,date,v==="H"?ME:op,v==="H"?op:ME);
+  let pool=S.leagues.PL.teams.filter(t=>t!==ME&&t!==op),best=null,bs=1e9;
+  for(let k=0;k<60;k++){const p=[...pool].sort(()=>Math.random()-.5),g=[];let sc=0;for(let j=0;j+1<p.length;j+=2){g.push([p[j],p[j+1]]);sc+=(seen[[p[j],p[j+1]].sort().join()]||0)}if(sc<bs){bs=sc;best=g}}
+  best.forEach(([h,a])=>{const key=[h,a].sort().join();seen[key]=(seen[key]||0)+1;mk("PL",r,date,h,a)})})}
+function real(c,r,d,h,a,hs,as,ev=[]){const m=mk(c,r,d,h,a,{hs,as,ev,real:1});m.done=1;if(c==="PL"){m.orig=[hs,as];m.oe=JSON.parse(JSON.stringify(ev))}}
+const G=(m,s,p,a,t="goal")=>({m,t,s,p,a:a||""});
+function genReal(){
+ [[1,"08-23","Manchester City",ME,2,1],[2,"08-29",ME,"Everton",1,1],[3,"09-05","Newcastle",ME,2,2],[4,"09-12",ME,"Brentford",2,2],[5,"09-20",ME,"Liverpool",0,1],[6,"10-10","Chelsea",ME,5,1],[7,"10-18",ME,"Sunderland",2,0],[8,"10-25","Manchester United",ME,0,3],[9,"10-31",ME,"Leeds United",2,0],[10,"11-07","Ipswich Town",ME,1,2],[11,"11-21",ME,"Nottingham Forest",2,0]].forEach(x=>real("PL",x[0],"2026-"+x[1],x[2],x[3],x[4],x[5]));
+ real("PL",12,"2026-11-29","Fulham",ME,1,2,[G(21,"a","Marcus Tavernier"),G(28,"h","Rodrigo Muniz","","pen"),G(62,"a","Justin Kluivert","Alex Scott")]);
+ real("PL",13,"2026-12-02",ME,"Brighton",0,0);
+ real("PL",14,"2026-12-05",ME,"Hull City",0,2);
+ real("PL",15,"2026-12-13","Arsenal",ME,4,1);
+ real("PL",16,"2026-12-19",ME,"Coventry City",1,1,[G(27,"a","Caleb Yirenkyi","","yellow"),G(45,"h","António Silva","James Hill"),G(89,"a","Tatsuhiro Sakamoto","Gustavo Hamer"),G(90,"h","Lewis Cook","","yellow")]);
+ [["09-17","Real Sociedad",ME,1,2],["10-15",ME,"Sturm Graz",3,0],["10-22",ME,"Milan",3,0],["11-05","Sparta Praga",ME,1,3],["11-26","Celta",ME,1,2],["12-10",ME,"Viktoria Plzen",2,3]].forEach((x,i)=>real("EL",i+1,"2026-"+x[0],x[1],x[2],x[3],x[4]));
+ mk("EL",7,"2027-01-21","Lillestrøm",ME);mk("EL",8,"2027-01-28",ME,"H. Beer-Sheva");
+ real("EFL",3,"2026-09-08",ME,"Lincoln City",4,0);real("EFL",4,"2026-10-28",ME,"Aston Villa",3,0);real("EFL",5,"2026-12-15","Liverpool",ME,4,2);
+ mk("FA",3,"2027-01-09",ME,pick(S.leagues.CH.teams),{ko:1,drawn:1});
+}
+function newState(){
+ S={v:1,nid:1,date:"2026-12-22",season:2026,leagues:{},str:{},matches:[],squad:[],coach:"Marco Rose",formation:"4-2-3-1",bal:60e6,wbudget:1600000,conf:72,morale:72,news:[],seen:{}};
+ for(const k in L){const teams=L[k].s.split(",").map(x=>{const [n,v]=x.split(":");S.str[n]=v?+v:DEF[k]+rnd(-2,2);return n});S.leagues[k]={n:L[k].n,teams}}
+ S.squad=SQUAD.split("\n").map((l,i)=>{const [no,name,pos,age,nat,ov,wage,end,j,g,a,y]=l.split("|");return{id:i+1,no:+no,name,pos,age:+age,nat,ov:+ov,wage:+wage,end:+end,xi:XI.includes(+no),b:{j:+j,g:+g,a:+a,y:+y,r:0},susp:0,inj:"",loan:false}});
+ genReal();genPLRest();
+ genLeague("CH","2026-08-15","2027-05-01");genLeague("L1","2026-08-08","2027-05-01");genLeague("L2","2026-08-08","2027-05-01");
+ for(const k of ["ES","IT","DE","FR","PT","NL","SC"])genLeague(k,"2026-08-15","2027-05-29");
+ genLeague("BR","2027-01-28","2027-12-05");
+ S.matches.filter(m=>m.hs===null&&m.d<S.date&&m.c!=="PL").forEach(m=>simulate(m,true));
+ initFin();
+ news("Bem-vindo! "+S.coach+" no comando. Próximo jogo: Tottenham fora, 26/12.");
+}
+/* ===== FINANÇAS ===== */
+const REC={tv:2500000,pat:750000,com:400000,staff:120000,ops:350000,gate:900000,win:400000};
+const RECN={tv:["Direitos de TV (por semana)",1],pat:["Patrocínio (por semana)",1],com:["Camisas e comercial (por semana)",1],staff:["Comissão técnica (por semana)",-1],ops:["Estádio e operações (por semana)",-1],gate:["Bilheteria (por jogo em casa)",1],win:["Prêmio por vitória",1]};
+const CATIN=["Direitos de TV","Patrocínio","Comercial","Bilheteria","Premiação","Venda de jogadores","Outras receitas"];
+const CATOUT=["Salários","Comissão técnica","Transferências","Base","Estádio e operações","Outras despesas"];
+function book(cat,desc,v,nb){if(!v)return;if(!nb)S.bal+=v;S.fin.push({id:S.nid++,d:S.date,s:S.season,cat,desc,v:Math.round(v),nb:nb?1:0})}
+function initFin(){if(S.fin)return;S.fin=[];S.rec={...REC};
+ if(S.season!==2026)return;const w=25,e="Estimativa de julho a 22/12",bill=S.squad.filter(p=>!p.loan).reduce((a,p)=>a+p.wage,0);
+ const home=S.matches.filter(m=>m.real&&m.h===ME).length;
+ [["Direitos de TV",S.rec.tv*w],["Patrocínio",S.rec.pat*w],["Comercial",S.rec.com*w],["Bilheteria",S.rec.gate*home],["Salários",-bill*w],["Comissão técnica",-S.rec.staff*w],["Estádio e operações",-S.rec.ops*w]].forEach(([c,v])=>book(c,e,v,1))}
+function news(t){S.news.unshift({d:S.date,t});S.news.length=Math.min(S.news.length,40)}
+/* ===== SIMULAÇÃO ===== */
+function poisson(l){let L_=Math.exp(-l),k=0,p=1;do{k++;p*=Math.random()}while(p>L_);return k-1}
+function wpick(arr,w){const t=arr.reduce((s,x)=>s+w(x),0);let r=Math.random()*t;for(const x of arr){r-=w(x);if(r<=0)return x}return arr[0]}
+const GW={ATA:10,PON:6,MEI:4,VOL:1.5,ZAG:1.2,LAT:.8,GOL:.01},AW={ATA:4,PON:7,MEI:8,VOL:3,ZAG:.8,LAT:4,GOL:.2};
+function simulate(m,quiet){
+ const diff=(str(m.h)-str(m.a))/14;
+ m.hs=poisson(Math.max(.25,1.45+diff*.75));m.as=poisson(Math.max(.2,1.15-diff*.7));m.ev=[];m.sim=1;
+ if(m.ko&&m.hs===m.as){Math.random()<.5?m.hs++:m.as++}
+ const mine=m.h===ME?"h":m.a===ME?"a":null;if(!mine||quiet)return;
+ const xi=lineup();
+ for(const s of ["h","a"]){const n=s==="h"?m.hs:m.as,team=s==="h"?m.h:m.a;
+  for(let i=0;i<n;i++){let p="Gol do "+team,a="";if(s===mine&&xi.length){const sc=wpick(xi,x=>GW[x.pos]*(x.ov-60));p=sc.name;const o=xi.filter(x=>x!==sc);if(Math.random()<.72&&o.length)a=wpick(o,x=>AW[x.pos]).name}m.ev.push(G(rnd(1,90),s,p,a))}}
+ if(xi.length){for(let i=poisson(1.8);i>0;i--)m.ev.push(G(rnd(10,90),mine,wpick(xi,x=>x.pos==="GOL"?.1:1).name,"","yellow"));
+  if(Math.random()<.04)m.ev.push(G(rnd(30,90),mine,pick(xi).name,"","red"));
+  if(Math.random()<.14)m.ev.push(G(rnd(10,85),mine,pick(xi).name,"","inj"))}
+ m.ev.sort((a,b)=>a.m-b.m);
+ const pos=Math.max(30,Math.min(70,Math.round(50+diff*14+rnd(-6,6))));
+ m.st={pos:[pos,100-pos],sh:[m.hs*2+rnd(5,11),m.as*2+rnd(4,10)],sot:[m.hs+rnd(1,4),m.as+rnd(1,4)],cor:[rnd(2,9),rnd(1,8)]};
+}
+/* efeitos de um jogo do clube (disciplina, lesão, bilheteria, moral) */
+function after(m){
+ const mine=m.h===ME?"h":m.a===ME?"a":null;if(!mine||m.done||m.hs===null)return;m.done=1;
+ S.squad.forEach(p=>{if(p.susp>0)p.susp--});
+ m.xi=lineup().map(p=>p.name);
+ for(const e of m.ev){if(e.s!==mine)continue;const p=S.squad.find(x=>x.name===e.p);if(!p)continue;
+  if(e.t==="red"){p.susp=1;news("🟥 "+p.name+" suspenso por um jogo.")}
+  if(e.t==="yellow"){const y=stats("ALL")[p.name]?.y||0;if(y&&y%5===0){p.susp=1;news("🟨 "+p.name+" suspenso por acúmulo de amarelos.")}}
+  if(e.t==="inj"){const d=rnd(7,42);p.inj=addDays(m.d,d);news("🚑 "+p.name+" lesionado por cerca de "+Math.ceil(d/7)+" semana(s).")}}
+ const [us,them]=mine==="h"?[m.hs,m.as]:[m.as,m.hs],res=us>them?1:us<them?-1:0;
+ S.morale=Math.max(30,Math.min(99,S.morale+res*4));S.conf=Math.max(0,Math.min(100,S.conf+(res>0?3:res<0?-4:-1)));
+ if(mine==="h")book("Bilheteria",m.h+" x "+m.a,S.rec.gate);if(res>0)book("Premiação","Vitória: "+m.h+" x "+m.a,S.rec.win);
+ news(`${compName(m.c)}: ${m.h} ${m.hs} x ${m.as} ${m.a}`);
+}
+const nextMine=()=>S.matches.filter(m=>(m.h===ME||m.a===ME)&&m.hs===null&&m.c!=="BR").sort((a,b)=>a.d.localeCompare(b.d))[0];
+function advanceTo(date){
+ const days=Math.max(0,(new Date(date)-new Date(S.date))/864e5);
+ const bill=S.squad.filter(p=>!p.loan).reduce((s,p)=>s+p.wage,0);
+ const w=days/7;
+ if(w>0){const e=Math.round(days)+" dia(s)";book("Direitos de TV",e,S.rec.tv*w);book("Patrocínio",e,S.rec.pat*w);book("Comercial",e,S.rec.com*w);book("Salários",e,-bill*w);book("Comissão técnica",e,-S.rec.staff*w);book("Estádio e operações",e,-S.rec.ops*w)}
+ S.matches.filter(m=>m.hs===null&&m.d<=date&&m.h!==ME&&m.a!==ME).forEach(m=>simulate(m,true));
+ S.date=date;
+}
+function play(m){advanceTo(m.d>S.date?m.d:S.date);simulate(m);after(m);cups();save()}
+/* mata-mata */
+const KO={FA:{4:"2027-02-13",5:"2027-03-06",6:"2027-04-03",7:"2027-04-25",8:"2027-05-22"},EL:{10:"2027-03-11",11:"2027-04-08",12:"2027-04-29",13:"2027-05-26"}};
+const KON={FA:{3:"3ª fase",4:"4ª fase",5:"Oitavas",6:"Quartas",7:"Semifinal",8:"Final"},EL:{10:"Oitavas",11:"Quartas",12:"Semifinal",13:"Final"},EFL:{3:"3ª fase",4:"Oitavas",5:"Quartas",6:"Semifinal",7:"Final"}};
+function cups(){
+ if(S.season!==2026)return;
+ for(const c of ["FA","EL"]){
+  const ms=S.matches.filter(m=>m.c===c);const last=ms.filter(m=>m.ko).sort((a,b)=>b.r-a.r)[0];
+  if(c==="EL"&&!last){const g=ms.filter(m=>m.r<=8);if(g.every(m=>m.hs!==null)){const pts=g.reduce((s,m)=>{const [u,t]=m.h===ME?[m.hs,m.as]:[m.as,m.hs];return s+(u>t?3:u===t?1:0)},0);
+    if(pts>=10){mk("EL",10,KO.EL[10],ME,pick(["Juventus","Leverkusen","Marseille","Lyon","Benfica"]),{ko:1,drawn:1});news("Classificado direto às oitavas da Europa League ("+pts+" pts). Mata-mata em jogo único nesta versão.")}
+    else if(!S.seen.elout){S.seen.elout=1;news("Eliminado na fase de liga da Europa League ("+pts+" pts).")}}}
+  if(last&&last.hs!==null&&!last.next){const won=(last.h===ME)===(last.hs>last.as);
+   if(!won){if(!last.said){last.said=1;news("Eliminado da "+compName(c)+".")}continue}
+   const r=last.r+1;if(!KO[c][r]){if(!last.said){last.said=1;book("Premiação","Título: "+compName(c),15e6);S.conf=100;news("🏆 CAMPEÃO da "+compName(c)+"!")}continue}
+   last.next=1;const pool=c==="FA"?S.leagues.PL.teams.filter(t=>t!==ME):["Juventus","Leverkusen","Milan","Celta","Benfica","Marseille","Crystal Palace","Sunderland"];
+   const op=pick(pool),home=Math.random()<.5;mk(c,r,KO[c][r],home?ME:op,home?op:ME,{ko:1,drawn:1})}}
+}
+/* ===== CÁLCULOS ===== */
+function table(code){const T={};S.leagues[code].teams.forEach(t=>{const b=(code==="PL"&&S.season===2026&&PLBASE[t])||[0,0,0,0,0,0];T[t]={t,j:b[0],v:b[1],e:b[2],d:b[3],gp:b[4],gc:b[5]}});
+ const add=(h,a,hs,as,k)=>{for(const [t,f,c] of [[h,hs,as],[a,as,hs]]){const x=T[t];if(!x)continue;x.j+=k;x.gp+=f*k;x.gc+=c*k;x[f>c?"v":f<c?"d":"e"]+=k}};
+ for(const m of S.matches){if(m.c!==code)continue;if(m.orig){add(m.h0||m.h,m.a0||m.a,m.orig[0],m.orig[1],-1)}if(m.hs!==null)add(m.h,m.a,m.hs,m.as,1)}
+ return Object.values(T).map(x=>({...x,sg:x.gp-x.gc,p:x.v*3+x.e})).sort((a,b)=>b.p-a.p||b.sg-a.sg||b.gp-a.gp||a.t.localeCompare(b.t))}
+function stats(filter){const R={},get=n=>R[n]||(R[n]={n,j:0,g:0,a:0,y:0,r:0,t:ME});
+ if((filter==="PL"||filter==="ALL")&&!S.nobase)S.squad.forEach(p=>Object.assign(get(p.name),p.b));
+ const cnt=(m,ev,k)=>{for(const e of ev){const team=e.s==="h"?m.h:m.a;
+   if(e.p&&!e.p.startsWith("Gol do ")){const x=get(e.p);x.t=team;if(e.t==="goal"||e.t==="pen")x.g+=k;if(e.t==="yellow")x.y+=k;if(e.t==="red")x.r+=k}
+   if(e.a&&(e.t==="goal")){const y=get(e.a);y.t=team;y.a+=k}}};
+ for(const m of S.matches){if(filter!=="ALL"&&m.c!==filter)continue;if(m.hs===null&&!m.ev.length)continue;cnt(m,m.ev,1);if(m.oe&&!S.nobase)cnt(m,m.oe,-1);
+  if(m.xi)m.xi.forEach(n=>get(n).j++)}
+ return R}
+/* ===== TELAS ===== */
+function mrow(m){const mine=m.h===ME||m.a===ME;return `<div class="m ${mine?"me":""}" data-a="open" data-v="${m.id}"><div class="d">${br(m.d)}<br>${m.hs!==null?(m.real&&!m.edited?"Fim":m.edited?"Edit.":"Sim."):""}</div><div class="h"><span>${esc(m.h)}</span>${crest(m.h)}</div><div class="sc">${m.hs===null?"x":m.hs+" - "+m.as}</div><div class="a">${crest(m.a)}<span>${esc(m.a)}</span></div></div>`}
+const chips=(list,sel,act)=>`<div class="chips">${list.map(([k,n])=>`<button class="${k===sel?"on":""}" data-a="${act}" data-v="${k}">${esc(n)}</button>`).join("")}</div>`;
+const leagueChips=()=>Object.entries(S.leagues).map(([k,v])=>[k,v.n]);
+function scorers(m){return ["h","a"].map(s=>m.ev.filter(e=>(["goal","pen"].includes(e.t)&&e.s===s)||(e.t==="og"&&e.s!==s)).map(e=>e.p+" "+e.m+"'"+(e.t==="og"?" (GC)":"")).join(", ")).filter(Boolean).join(" • ")}
+const missing=(m,s)=>m.hs===null?0:Math.max(0,(s==="h"?m.hs:m.as)-m.ev.filter(e=>(["goal","pen"].includes(e.t)&&e.s===s)||(e.t==="og"&&e.s!==s)).length);
+function pastRow(m){const s=m.h===ME?"h":"a",k=missing(m,s),g=scorers(m);return `${mrow(m)}<div class="row" data-a="open" data-v="${m.id}"><div class="g"><small>${esc(compName(m.c))}${g?" · ⚽ "+esc(g):""}</small>${k?`<small style="color:var(--yel)">Falta o autor de ${k} gol(s) seu(s)</small>`:""}</div><button class="btn s">✏️ Editar</button></div>`}
+const V={
+fin(){const per=S.fin.filter(x=>fper==="tudo"||x.s===S.season);const sum=f=>per.filter(f).reduce((a,x)=>a+x.v,0);
+ const inc=sum(x=>x.v>0),exp=sum(x=>x.v<0),profit=inc+exp;
+ const bill=S.squad.filter(p=>!p.loan).reduce((a,p)=>a+p.wage,0),R=S.rec;
+ const week=R.tv+R.pat+R.com-R.staff-R.ops-bill;
+ const group=(t,sign)=>{const g={};per.filter(x=>x.v*sign>0).forEach(x=>g[x.cat]=(g[x.cat]||0)+x.v);return `<div class="card"><h3>${t} <span>${money(sign>0?inc:exp)}</span></h3>${Object.entries(g).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).map(([c,v])=>`<div class="row"><div class="g">${esc(c)}</div><b style="color:var(${sign>0?"--green":"--red"})">${money(v)}</b></div>`).join("")||'<div class="pad note">Nada ainda.</div>'}</div>`};
+ const e=editFin!==null&&S.fin.find(x=>x.id===editFin);
+ const cats=[...CATIN,...CATOUT];
+ return chips([["atual","Temporada "+S.season+"/"+String(S.season+1).slice(2)],["tudo","Todas"]],fper,"fper")+
+ `<div class="card pad"><div class="grid3"><label>Receitas<br><b style="font-size:17px;color:var(--green)">${money(inc)}</b></label><label>Despesas<br><b style="font-size:17px;color:var(--red)">${money(-exp)}</b></label><label>${profit>=0?"Lucro":"Prejuízo"}<br><b style="font-size:17px;color:var(${profit>=0?"--green":"--red"})">${money(profit)}</b></label></div><div class="note">Caixa: <b>${money(S.bal)}</b> · Resultado fixo por semana: <b>${money(week)}</b> (sem bilheteria e prêmios)</div></div>`+
+ group("O que o clube ganha",1)+group("O que o clube gasta",-1)+
+ `<div class="card"><h3>Valores fixos (pode mudar) <span>em £</span></h3><div class="pad grid">${Object.entries(RECN).map(([k,[n]])=>`<label>${n}<input id="r_${k}" type="number" step="10000" value="${R[k]}"></label>`).join("")}<label>Salários por semana<input disabled value="${bill}"></label></div><div class="pad"><button class="btn" data-a="saverec">Salvar valores</button><div class="note">Salários mudam na aba Elenco. Todos os valores são estimativas.</div></div></div>
+ <div class="card" id="finform"><h3>${e?"Editar lançamento":"Novo lançamento"}</h3><div class="pad"><div class="grid"><label>Tipo<select id="f_t"><option value="1">Receita</option><option value="-1" ${e&&e.v<0?"selected":""}>Despesa</option></select></label><label>Categoria<select id="f_c">${cats.map(c=>`<option ${e&&e.cat===c?"selected":""}>${c}</option>`).join("")}</select></label><label>Descrição<input id="f_d" value="${e?esc(e.desc):""}"></label><label>Valor (£)<input id="f_v" type="number" value="${e?Math.abs(e.v):""}"></label></div><div class="acts"><button class="btn" data-a="savefin">${e?"Salvar":"Adicionar"}</button>${e?'<button class="btn g" data-a="cancelfin">Cancelar</button>':""}</div></div></div>
+ <div class="card"><h3>Lançamentos <span>${per.length}</span></h3>${[...per].reverse().slice(0,60).map(x=>`<div class="row"><div class="g">${esc(x.cat)}<small>${br(x.d)} · ${esc(x.desc)}</small></div><b style="color:var(${x.v>0?"--green":"--red"})">${money(x.v)}</b><button class="btn g s" data-a="editfin" data-v="${x.id}">✏️</button><button class="btn g s" data-a="delfin" data-v="${x.id}">✕</button></div>`).join("")}</div>`},
+jogos(){const list=[["BOU","⭐ Bournemouth"],...leagueChips(),["EL","Europa League"],["FA","FA Cup"],["EFL","Copa da Liga"],["AM","Amistosos"]];let h=chips(list,comp,"comp");
+ if(comp==="BOU"){const ms=S.matches.filter(m=>m.h===ME||m.a===ME).sort((a,b)=>a.d.localeCompare(b.d));
+  h+=chips([["prox","Próximos jogos"],["past","✏️ Jogos passados"]],view,"view");
+  if(view==="past"){const done=ms.filter(m=>m.hs!==null).reverse(),cs=[...new Set(done.map(m=>m.c))];
+   if(pcomp!=="ALL"&&!cs.includes(pcomp))pcomp="ALL";
+   h+=chips([["ALL","Todos"],...cs.map(c=>[c,compName(c)])],pcomp,"pcomp")+`<div class="card"><h3>Toque em um jogo para editar</h3>${done.filter(m=>pcomp==="ALL"||m.c===pcomp).map(pastRow).join("")||'<div class="pad">Nenhum jogo ainda.</div>'}</div>`}
+  else{const n=nextMine();if(n)h+=`<div class="card"><h3>Próximo jogo <span>${compName(n.c)} · ${br(n.d)}</span></h3>${mrow(n)}<div class="pad grid"><button class="btn" data-a="sim" data-v="${n.id}">Simular jogo</button><button class="btn g" data-a="open" data-v="${n.id}">Fazer o jogo</button></div></div>`;
+   h+=`<div class="card"><h3>A jogar</h3>${ms.filter(m=>m.hs===null).map(m=>mrow(m)).join("")||'<div class="pad">Temporada encerrada.</div>'}</div>`}}
+ else{const ms=S.matches.filter(m=>m.c===comp).sort((a,b)=>a.r-b.r);const rs=[...new Set(ms.map(m=>m.r))];
+  if(!rs.includes(round))round=(ms.find(m=>m.d>=S.date)||ms[ms.length-1]||{}).r??null;
+  if(rs.length){const i=rs.indexOf(round);h+=`<div class="card"><h3><button class="btn g s" data-a="round" data-v="${rs[Math.max(0,i-1)]}">‹</button><b>${KON[comp]?.[round]||"Rodada "+round}</b><button class="btn g s" data-a="round" data-v="${rs[Math.min(rs.length-1,i+1)]}">›</button></h3>${ms.filter(m=>m.r===round).map(mrow).join("")}<div class="pad"><button class="btn g s" data-a="simround">Simular os jogos que faltam nesta rodada</button></div></div>`}
+  else h+='<div class="note">Nenhum jogo ainda.</div>';
+  if(comp==="PL"&&S.season===2026)h+='<div class="note">Rodadas 1–16 já estão na tabela. Os jogos do Bournemouth seguem o calendário oficial; os confrontos dos outros clubes da 17 em diante são gerados e podem ser editados.</div>'}
+ return h+`<div class="acts"><button class="btn g" data-a="newmatch">+ Criar jogo</button></div>`},
+tabelas(){const rows=table(tcomp),n=rows.length;const zone=i=>tcomp==="CH"||tcomp==="L1"||tcomp==="L2"?(i<2?"var(--ac)":i<6?"var(--green)":i>=n-3?"var(--red)":""):(i<4?"var(--ac)":i<6?"var(--yel)":i>=n-3?"var(--red)":"");
+ return chips(leagueChips(),tcomp,"tcomp")+`<div class="card"><table><tr><th>#</th><th class="l">Time</th><th>J</th><th>V</th><th>E</th><th>D</th><th>SG</th><th>Gols</th><th>Pts</th></tr>${rows.map((x,i)=>`<tr class="${x.t===ME?"me":""}" data-a="team" data-v="${esc(x.t)}"><td><i class="z" style="background:${zone(i)||"transparent"}"></i>${i+1}</td><td class="l">${esc(x.t)}</td><td>${x.j}</td><td>${x.v}</td><td>${x.e}</td><td>${x.d}</td><td>${x.sg}</td><td>${x.gp}:${x.gc}</td><td><b>${x.p}</b></td></tr>`).join("")}</table></div>
+ <div class="note">${tcomp==="PL"&&S.season===2026?"Base real após 16 rodadas (22/12/2026).":"Clubes da temporada atual; os resultados desta liga são simulados pelo jogo, não são os reais."} Toque em um time para editar.</div>
+ <div class="acts"><button class="btn g s" data-a="reset1">Zerar resultados desta liga</button><button class="btn g s" data-a="newleague">+ Criar liga</button></div>`},
+elenco(){const st=stats("ALL");const bill=S.squad.filter(p=>!p.loan).reduce((s,p)=>s+p.wage,0);
+ let h=`<div class="card pad"><b>${esc(S.coach)}</b> · Técnico · ${S.formation}<div class="note">Folha: ${money(bill)}/sem (limite ${money(S.wbudget)}) · ${S.squad.length} jogadores · salários e contratos são estimativas</div></div>`;
+ for(const [k,n] of [["GOL","Goleiros"],["LAT","Laterais"],["ZAG","Zagueiros"],["VOL","Volantes"],["MEI","Meias"],["PON","Pontas"],["ATA","Atacantes"]]){const ps=S.squad.filter(p=>p.pos===k);if(!ps.length)continue;
+  h+=`<div class="card"><h3>${n}</h3>${ps.map(p=>`<div class="row" data-a="player" data-v="${p.id}"><b style="width:22px;color:var(--mut)">${p.no}</b><div class="g">${TIER[p.tier]?TIER[p.tier].i+" ":""}${esc(p.name)} ${p.inj>S.date?"🚑":""}${p.susp?"⛔":""}${p.loan?" (emprestado)":""}<small>${p.age} anos · ${esc(p.nat)} · vale ${money(value(p))} · ${money(p.wage)}/sem · até ${p.end} · ${st[p.name]?.g||0}G ${st[p.name]?.a||0}A</small></div>${p.xi?'<span style="color:var(--green)">●</span>':""}<span class="ov">${p.ov}</span></div>`).join("")}</div>`}
+ return h+`<div class="acts"><button class="btn" data-a="sign">+ Contratar jogador</button></div><div class="card"><h3>Criar jogadores da base</h3><div class="pad"><div class="grid"><label>Posição<select id="y_pos"><option value="">Aleatória</option>${POS.map(x=>`<option>${x}</option>`).join("")}</select></label><label>Nome (opcional)<input id="y_name"></label></div><div class="acts">${Object.entries(TIER).map(([k,t])=>`<button class="btn g" data-a="youth" data-v="${k}">${t.i} ${t.n} · ${money(t.cost)}</button>`).join("")}</div><div class="note">${Object.values(TIER).map(t=>`${t.i} força ${t.ov[0]}–${t.ov[1]}, potencial ${t.pot[0]}–${t.pot[1]}`).join("<br>")}<br>A força cresce rumo ao potencial a cada temporada.</div></div></div><div class="note">● titular</div>`},
+stats(){const R=Object.values(stats(scomp));const sec=(t,k)=>{const l=R.filter(x=>x[k]>0).sort((a,b)=>b[k]-a[k]).slice(0,12);return `<div class="card"><h3>${t}</h3>${l.map((x,i)=>`<div class="row"><span style="width:18px;color:var(--mut)">${i+1}</span>${crest(x.t)}<div class="g">${esc(x.n)}<small>${esc(x.t)}</small></div><b>${x[k]}</b></div>`).join("")||'<div class="pad note">Sem registros.</div>'}</div>`};
+ return chips([["PL","Premier League"],["ALL","Todas"],["EL","Europa League"],["FA","FA Cup"],["EFL","Copa da Liga"],...leagueChips().filter(x=>x[0]!=="PL")],scomp,"scomp")+sec("Artilheiros","g")+sec("Assistências","a")+sec("Participações em jogos","j")+sec("Cartões amarelos","y")+sec("Cartões vermelhos","r")+'<div class="note">Números iniciais: ESPN até 22/11 mais alguns lances de jogos posteriores, por isso incompletos. Daqui em diante contam os eventos que você simular ou editar. Se você for preencher os jogos antigos, use o botão abaixo para não contar em dobro.</div><div class="acts"><button class="btn g s" data-a="nobase">${S.nobase?"Voltar a somar os números iniciais":"Contar só pelos lances lançados"}</button></div>'},
+clube(){const pos=table("PL").findIndex(x=>x.t===ME)+1;
+ return `<div class="card"><h3>Diretoria</h3><div class="pad">Posição na liga: <b>${pos||"-"}º</b><br>Confiança: <b>${S.conf}%</b> · Moral do elenco: <b>${S.morale}%</b><br>Caixa (estimado): <b>${money(S.bal)}</b></div></div>
+ <div class="card"><h3>Comissão e finanças</h3><div class="pad grid"><label>Técnico<input id="c_coach" value="${esc(S.coach)}"></label><label>Formação<select id="c_form">${["4-2-3-1","4-3-3","4-4-2","4-2-2-2","3-4-2-1","3-5-2"].map(f=>`<option ${f===S.formation?"selected":""}>${f}</option>`).join("")}</select></label><label>Caixa (£)<input id="c_bal" type="number" value="${S.bal}"></label><label>Limite salarial/sem (£)<input id="c_wb" type="number" value="${S.wbudget}"></label></div><div class="pad"><button class="btn" data-a="club">Salvar</button></div></div>
+ <div class="card"><h3>Caixa de entrada</h3>${S.news.slice(0,15).map(n=>`<div class="row"><span style="color:var(--mut)">${br(n.d)}</span><div class="g">${esc(n.t)}</div></div>`).join("")}</div>
+ <div class="card"><h3>Save</h3><div class="pad acts"><button class="btn" data-a="auto">Salvamento automático: ${S.auto===false?"desligado":"ligado ✓"}</button><button class="btn g" data-a="savenow">💾 Salvar agora</button><button class="btn g" data-a="export">Exportar save</button><button class="btn g" data-a="import">Importar save</button><button class="btn g" data-a="season">Próxima temporada</button><button class="btn r" data-a="wipe">Novo jogo</button></div></div>`}
+};
+function render(){const n=nextMine();
+ $("top").innerHTML=`${crest(ME)}<div><b>AFC Bournemouth</b><small>${br(S.date)}/${S.date.slice(0,4)} · ${money(S.bal)}</small></div><button class="btn g s adv" data-a="${S.auto===false?"savenow":"auto"}">${S.auto===false?"💾 Salvar":"💾 ✓"}</button>${n?`<button class="btn" data-a="open" data-v="${n.id}">Próximo ▸</button>`:`<button class="btn" data-a="season">Nova temporada</button>`}`;
+ $("main").innerHTML=V[tab]();
+ $("nav").innerHTML=[["jogos","⚽","Jogos"],["tabelas","🏆","Tabelas"],["elenco","👕","Elenco"],["stats","📊","Stats"],["fin","💰","Finanças"],["clube","🏟️","Clube"]].map(([k,i,t])=>`<button class="${k===tab?"on":""}" data-a="tab" data-v="${k}"><span>${i}</span>${t}</button>`).join("")}
+function sheet(h){$("sb").innerHTML=`<button class="btn g s x" data-a="close">Fechar ✕</button><div style="clear:both;height:6px"></div>${h}`;$("sheet").style.display="flex"}
+const close=()=>{$("sheet").style.display="none";cur=null};
+function ask(text,fn){ask.fn=fn;sheet(`<div class="card pad">${esc(text)}<div class="acts"><button class="btn r" data-a="yes">Confirmar</button><button class="btn g" data-a="close">Cancelar</button></div></div>`)}
+/* ===== JOGO ===== */
+const ICON={goal:"⚽",pen:"⚽(P)",og:"⚽(GC)",yellow:"🟨",red:"🟥",sub:"🔁",inj:"🚑",miss:"❌"};
+const names=t=>t===ME?S.squad.map(p=>p.name):(S.rosters?.[t]||[]);
+const byId=id=>S.matches.find(m=>m.id===+id);
+function openMatch(id){const m=byId(id);if(cur!==m.id)editEv=null;cur=m.id;const teams=[...new Set([...Object.values(S.leagues).flatMap(l=>l.teams),...Object.keys(EXTRA),m.h,m.a])].sort();
+ const opt=s=>teams.map(t=>`<option ${t===s?"selected":""}>${esc(t)}</option>`).join("");
+ const stn={pos:"Posse %",sh:"Finalizações",sot:"No gol",cor:"Escanteios"};
+ sheet(`<div class="card"><h3>${compName(m.c)} <span>${KON[m.c]?.[m.r]||"Rodada "+m.r}${m.drawn?" · sorteio do jogo":""}</span></h3>
+ <div class="score">${[["h",m.h,m.hs],["a",m.a,m.as]].map(([s,t,v],i)=>`${i?'<div>x</div>':""}<div>${crest(t)}<div>${esc(t)}</div><div class="n">${v??"-"}</div><button class="btn g s" data-a="sc" data-v="${s},-1">−</button> <button class="btn g s" data-a="sc" data-v="${s},1">+</button></div>`).join("")}</div></div>
+ <div class="acts"><button class="btn" data-a="sim" data-v="${m.id}">${m.hs===null?"Simular":"Simular de novo"}</button><button class="btn g" data-a="finish">Encerrar jogo</button><button class="btn g" data-a="clear">Limpar</button></div>
+ <div class="card"><h3>Lances</h3>${m.ev.map((e,i)=>`<div class="ev ${e.s}"><b>${e.m}'</b><span>${ICON[e.t]}</span><div class="g">${esc(e.p)}${e.a?`<small style="display:block;color:var(--mut)">${e.t==="sub"?"sai":"assist."}: ${esc(e.a)}</small>`:""}</div><button class="btn g s" data-a="edev" data-v="${i}">✏️</button><button class="btn g s" data-a="delev" data-v="${i}">✕</button></div>`).join("")||'<div class="pad note">Nenhum lance. Adicione abaixo.</div>'}</div>
+ ${["h","a"].some(s=>missing(m,s))?`<div class="card"><h3>Completar gols sem autor</h3><div class="pad">${["h","a"].map(s=>{const t=s==="h"?m.h:m.a;return Array.from({length:missing(m,s)},(_,i)=>`<div class="mg" data-s="${s}" style="margin-bottom:8px"><label>Gol do ${esc(t)}</label><div style="display:grid;grid-template-columns:2fr 2fr 1fr;gap:6px"><input class="mp" list="pl_${s}" placeholder="Quem fez"><input class="ma" list="pl_${s}" placeholder="Assistência"><input class="mm" type="number" placeholder="Min"></div></div>`).join("")+`<datalist id="pl_${s}">${names(t).map(n=>`<option value="${esc(n)}">`).join("")}</datalist>`}).join("")}<button class="btn" data-a="fill">Salvar gols</button></div></div>`:""}
+ <div class="card" id="evform"><h3>${editEv===null?"Adicionar lance":"Editar lance"}</h3><div class="pad"><div class="grid3"><label>Tipo<select id="e_t"><option value="goal">Gol</option><option value="pen">Gol de pênalti</option><option value="og">Gol contra</option><option value="yellow">Amarelo</option><option value="red">Vermelho</option><option value="sub">Substituição</option><option value="inj">Lesão</option><option value="miss">Pênalti perdido</option></select></label><label>Time<select id="e_s"><option value="h" ${m.a!==ME?"selected":""}>${esc(m.h)}</option><option value="a" ${m.a===ME?"selected":""}>${esc(m.a)}</option></select></label><label>Minuto<input id="e_m" type="number" min="1" max="120" value="45"></label></div>
+ <label>Jogador (no gol contra: quem marcou contra)<input id="e_p" list="pl" autocomplete="off"></label><label>Assistência (ou quem saiu)<input id="e_a" list="pl" autocomplete="off"></label><datalist id="pl">${[...names(m.h),...names(m.a)].map(n=>`<option value="${esc(n)}">`).join("")}</datalist><div class="acts"><button class="btn" data-a="addev">${editEv===null?"Adicionar":"Salvar lance"}</button></div></div></div>
+ ${m.st?`<div class="card"><h3>Estatísticas</h3><table>${Object.entries(m.st).map(([k,v])=>`<tr><td>${v[0]}</td><td style="color:var(--mut)">${stn[k]}</td><td>${v[1]}</td></tr>`).join("")}</table></div>`:""}
+ ${m.h===ME||m.a===ME?`<div class="card"><h3>Escalação <span>${S.formation}</span></h3><div class="pad">${(m.xi||lineup().map(p=>p.name)).map(esc).join(" · ")}</div></div>`:""}
+ ${m.h===ME||m.a===ME?`<div class="card"><h3>Quem jogou</h3><div class="pad"><div class="grid">${S.squad.map(p=>`<label style="color:var(--tx)"><input type="checkbox" class="pl_x" value="${esc(p.name)}" style="width:auto" ${(m.xi||[]).includes(p.name)?"checked":""}> ${esc(p.name)}</label>`).join("")}</div><div class="acts"><button class="btn g" data-a="savexi">Salvar quem jogou</button></div></div></div>`:""}
+ <div class="card"><h3>Editar partida</h3><div class="pad"><div class="grid"><label>Mandante<select id="m_h">${opt(m.h)}</select></label><label>Visitante<select id="m_a">${opt(m.a)}</select></label><label>Data<input id="m_d" type="date" value="${m.d}"></label><label>Rodada<input id="m_r" type="number" value="${m.r}"></label></div><div class="acts"><button class="btn g" data-a="savem">Salvar dados</button><button class="btn r" data-a="delm">Excluir jogo</button></div></div></div>`)}
+function dropEv(m,i){const e=m.ev.splice(i,1)[0];if(["goal","pen","og"].includes(e.t)&&m.hs!==null){const side=e.t==="og"?(e.s==="h"?"a":"h"):e.s,k=side==="h"?"hs":"as";m[k]=Math.max(0,m[k]-1)}}
+function touched(m){m.edited=1;save();render();openMatch(m.id)}
+/* ===== JOGADOR ===== */
+const POS=["GOL","LAT","ZAG","VOL","MEI","PON","ATA"];
+const TIER={base:{n:"Base",i:"🎓",cost:250000,wage:2000,ov:[55,66],pot:[68,80]},ouro:{n:"Base Ouro",i:"🥇",cost:2000000,wage:8000,ov:[64,73],pot:[80,88]},diamante:{n:"Base Diamante",i:"💎",cost:6000000,wage:20000,ov:[70,78],pot:[89,96]}};
+const FN="Lucas,Gabriel,Matheus,João,Pedro,Kauã,Enzo,Davi,Jack,Harry,Oliver,Charlie,Alfie,Noah,Kai,Mateo,Thiago,Yuri,Ethan,Luca".split(",");
+const LN="Silva,Santos,Oliveira,Souza,Costa,Pereira,Smith,Jones,Taylor,Brown,Wilson,Walker,Hughes,García,Mendes,Rocha,Barbosa,Clarke,Bennett,Moreira".split(",");
+function pform(p){return `<div class="grid"><label>Nome<input id="p_name" value="${esc(p.name)}"></label><label>Número<input id="p_no" type="number" value="${p.no}"></label><label>Posição<select id="p_pos">${POS.map(x=>`<option ${x===p.pos?"selected":""}>${x}</option>`).join("")}</select></label><label>Idade<input id="p_age" type="number" value="${p.age}"></label><label>País<input id="p_nat" value="${esc(p.nat)}"></label><label>Força (1–99)<input id="p_ov" type="number" value="${p.ov}"></label><label>Salário por semana (£)<input id="p_wage" type="number" step="1000" value="${p.wage}"></label><label>Contrato até (ano)<input id="p_end" type="number" value="${p.end}"></label><label>Valor de mercado (£)<input id="p_val" type="number" step="100000" value="${value(p)||3400000}"></label><label>Potencial<input id="p_pot" type="number" value="${p.pot||p.ov}"></label></div>`}
+const demand=p=>Math.round(p.wage*(p.ov>=80?1.25:p.ov>=75?1.12:1.02)*(p.age>=32?.9:1)/1000)*1000;
+const value=p=>p.val??calcValue(p);
+const calcValue=p=>Math.round(Math.pow(Math.max(p.ov-60,2),2)*(p.age<24?110000:p.age>30?35000:75000)/1e5)*1e5;
+function openPlayer(id){const p=S.squad.find(x=>x.id===+id);cur=p.id;const s=stats("ALL")[p.name]||{j:0,g:0,a:0,y:0,r:0};
+ sheet(`<div class="card"><h3>${p.no}. ${esc(p.name)} <span id="vh">valor ${money(value(p))}</span></h3><div class="pad">Jogos ${s.j} · Gols ${s.g} · Assist. ${s.a} · 🟨 ${s.y} · 🟥 ${s.r}${p.inj>S.date?`<br>Lesionado até ${br(p.inj)}`:""}</div></div>
+ <div class="card pad">${pform(p)}<div class="acts"><button class="btn" data-a="savep">Salvar edição</button><button class="btn g" data-a="xi">${p.xi?"Tirar dos titulares":"Pôr como titular"}</button><button class="btn g" data-a="loan">${p.loan?"Voltar do empréstimo":"Emprestar"}</button></div></div>
+ <div class="card"><h3>Negociar renovação</h3><div class="pad"><div class="note">Pedida do jogador: cerca de ${money(demand(p))}/sem</div><div class="grid"><label>Oferta semanal (£)<input id="n_w" type="number" step="1000" value="${demand(p)}"></label><label>Anos<select id="n_y"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label></div><div class="acts"><button class="btn" data-a="renew">Enviar proposta</button><button class="btn r" data-a="sell">Vender por ${money(value(p))}</button></div></div></div>`)}
+function readP(p){const vi=$("p_val"),typed=vi.value!==vi.defaultValue;const n=$("p_name").value.trim()||p.name;
+ if(p.name&&n!==p.name){S.matches.forEach(m=>{for(const e of [...m.ev,...(m.oe||[])]){if(e.p===p.name)e.p=n;if(e.a===p.name)e.a=n}if(m.xi)m.xi=m.xi.map(x=>x===p.name?n:x)})}
+ p.name=n;p.pos=$("p_pos").value;p.nat=$("p_nat").value;for(const k of ["no","age","ov","wage","end"])p[k]=Math.max(0,+$("p_"+k).value||0);p.ov=Math.min(99,p.ov);p.pot=Math.min(99,Math.max(p.ov,+$("p_pot").value||p.ov));if(typed){if(vi.value==="")delete p.val;else p.val=Math.max(0,+vi.value||0)}vi.value=vi.defaultValue=value(p)}
+function openTeam(t){const lg=S.leagues[tcomp];sheet(`<div class="card pad"><label>Nome do time<input id="t_n" value="${esc(t)}" ${t===ME?"disabled":""}></label><label>Força (usada na simulação)<input id="t_s" type="number" value="${Math.round(str(t))}" ${t===ME?"disabled":""}></label><label>Elenco (um nome por linha, aparece na hora de registrar lances)<textarea id="t_r" rows="8" ${t===ME?"disabled":""}>${esc(names(t).join("\n"))}</textarea></label><div class="acts">${t===ME?"Edite o Bournemouth na aba Elenco.":`<button class="btn" data-a="savet" data-v="${esc(t)}">Salvar</button>`}</div></div>`)}
+/* ===== TEMPORADA ===== */
+function nextSeason(){
+ const pl=table("PL").map(x=>x.t),ch=table("CH").map(x=>x.t),l1=table("L1").map(x=>x.t),l2=table("L2").map(x=>x.t);
+ const swap=(up,low,uo,lo,n)=>{const down=uo.slice(-n),rise=lo.slice(0,n);S.leagues[up].teams=S.leagues[up].teams.filter(t=>!down.includes(t)).concat(rise);S.leagues[low].teams=S.leagues[low].teams.filter(t=>!rise.includes(t)).concat(down);rise.forEach(t=>S.str[t]+=3);down.forEach(t=>S.str[t]-=3)};
+ if(!pl.slice(-3).includes(ME))swap("PL","CH",pl,ch,3);else toast("O Bournemouth escapa do rebaixamento nesta versão.");
+ swap("CH","L1",ch,l1,3);swap("L1","L2",l1,l2,3);
+ const champ=pl[0],pos=pl.indexOf(ME)+1;S.season++;const y=S.season;
+ const leaving=S.squad.filter(p=>p.end<=y);S.squad=S.squad.filter(p=>p.end>y);
+ S.squad.forEach(p=>{const c0=calcValue(p);p.age++;p.b={j:0,g:0,a:0,y:0,r:0};const grow=p.pot>p.ov?Math.min(p.pot,p.ov+rnd(3,6)):0;p.susp=0;p.inj="";p.loan=false;p.ov=Math.min(99,Math.max(50,p.ov+(p.age<24?rnd(0,3):p.age>31?-rnd(0,3):rnd(-1,1))));if(grow)p.ov=Math.max(p.ov,grow);if(p.val!=null&&c0)p.val=Math.round(p.val*calcValue(p)/c0/1e5)*1e5});
+ S.matches=[];S.date=y+"-07-01";book("Premiação","Premiação da liga ("+pos+"º)",Math.max(10,130-pos*5)*1e6);
+ for(const k of Object.keys(S.leagues))k==="BR"?genLeague(k,(y+1)+"-01-28",(y+1)+"-12-05"):genLeague(k,y+"-08-14",(y+1)+"-05-28");
+ ["Real Betis","Mainz"].forEach((t,i)=>mk("AM",i+1,y+"-08-0"+(i*5+2),ME,t));
+ news(`Temporada ${y}/${y+1}. Campeão inglês: ${champ}. Você terminou em ${pos}º.${leaving.length?" Saíram por fim de contrato: "+leaving.map(p=>p.name).join(", ")+".":""}`);
+ save();tab="clube";close();render()}
+/* ===== AÇÕES ===== */
+const A={
+auto:()=>{S.auto=S.auto===false;save(true);render();toast(S.auto?"Salvamento automático ligado.":"Automático desligado. Toque em 💾 Salvar para guardar.")},
+savenow:()=>{save(true);toast(dirty?"Não foi possível salvar. Exporte o save.":"Tudo salvo ✓")},
+tab:v=>{tab=v;render();scrollTo(0,0)},view:v=>{view=v;render()},pcomp:v=>{pcomp=v;render()},fper:v=>{fper=v;render()},
+saverec:()=>{for(const k in RECN)S.rec[k]=Math.max(0,+$("r_"+k).value||0);save();render();toast("Valores salvos.")},
+savefin:()=>{const sg=+$("f_t").value,v=sg*Math.abs(+$("f_v").value||0),c=$("f_c").value,d=$("f_d").value.trim()||"Lançamento manual";if(!v)return toast("Digite o valor.");
+ const e=editFin!==null&&S.fin.find(x=>x.id===editFin);if(e){if(!e.nb)S.bal+=v-e.v;Object.assign(e,{cat:c,desc:d,v})}else book(c,d,v);editFin=null;save();render();toast("Lançamento salvo.")},
+editfin:v=>{editFin=+v;render();$("finform").scrollIntoView({block:"center"})},cancelfin:()=>{editFin=null;render()},
+delfin:v=>ask("Excluir este lançamento?",()=>{const e=S.fin.find(x=>x.id===+v);if(!e.nb)S.bal-=e.v;S.fin=S.fin.filter(x=>x!==e);editFin=null;save();render()}),
+youth:v=>{const t=TIER[v];if(S.bal<t.cost)return toast("Caixa insuficiente.");const typed=$("y_name").value.trim();
+ let n=typed;if(n&&S.squad.some(p=>p.name===n))return toast("Já existe um jogador com esse nome.");while(!n||S.squad.some(p=>p.name===n))n=pick(FN)+" "+pick(LN);
+ const nos=new Set(S.squad.map(p=>p.no));let no=40;while(nos.has(no))no++;const ov=rnd(...t.ov);
+ const p={id:Math.max(0,...S.squad.map(x=>x.id))+1,no,name:n,pos:$("y_pos").value||pick(POS),age:rnd(15,18),nat:pick(["BRA","ENG"]),ov,pot:rnd(...t.pot),wage:t.wage,end:S.season+4,tier:v,xi:false,b:{j:0,g:0,a:0,y:0,r:0},susp:0,inj:"",loan:false};
+ S.squad.push(p);book("Base",t.n+": "+n,-t.cost);news(t.i+" "+n+" promovido ("+t.n+").");save();render();openPlayer(p.id);toast("Jogador criado!")},
+nobase:()=>{S.nobase=S.nobase?0:1;save();render()},
+edev:i=>{editEv=+i;openMatch(cur);const e=byId(cur).ev[+i];for(const [k,v] of [["t",e.t],["s",e.s],["m",e.m],["p",e.p],["a",e.a]])$("e_"+k).value=v;$("evform").scrollIntoView()},
+fill:()=>{const m=byId(cur);let n=0;document.querySelectorAll(".mg").forEach(g=>{const p=g.querySelector(".mp").value.trim();if(!p)return;n++;m.ev.push(G(Math.max(1,+g.querySelector(".mm").value||45),g.dataset.s,p,g.querySelector(".ma").value.trim()))});if(!n)return toast("Escreva quem fez o gol.");m.ev.sort((a,b)=>a.m-b.m);touched(m);toast("Gols salvos.")},
+savexi:()=>{const m=byId(cur);m.xi=[...document.querySelectorAll(".pl_x:checked")].map(x=>x.value);touched(m);toast("Salvo.")},
+comp:v=>{comp=v;round=null;render()},tcomp:v=>{tcomp=v;render()},scomp:v=>{scomp=v;render()},round:v=>{round=+v;render()},
+open:openMatch,player:openPlayer,team:openTeam,close,yes:()=>{const f=ask.fn;close();f()},
+sim:v=>{const m=byId(v);if(m.hs!==null&&m.done){const d=m.done,x=m.xi;simulate(m);m.done=d;m.xi=x}else if(m.h===ME||m.a===ME)play(m);else{simulate(m,true)}m.edited=0;save();render();openMatch(m.id)},
+simround:()=>{S.matches.filter(m=>m.c===comp&&m.r===round&&m.hs===null).forEach(m=>{simulate(m);after(m)});cups();save();render()},
+sc:v=>{const m=byId(cur),[s,d]=v.split(",");if(m.hs===null){m.hs=0;m.as=0}const k=s==="h"?"hs":"as";m[k]=Math.max(0,m[k]+ +d);touched(m)},
+finish:()=>{const m=byId(cur);if(m.hs===null){m.hs=0;m.as=0}m.edited=1;if(m.h===ME||m.a===ME){if(m.d>S.date)advanceTo(m.d);after(m)}cups();save();render();close();toast("Jogo encerrado.")},
+addev:()=>{const m=byId(cur),t=$("e_t").value,s=$("e_s").value,p=$("e_p").value.trim();if(!p)return toast("Escreva o nome do jogador.");
+ if(editEv!==null){dropEv(m,editEv);editEv=null}
+ m.ev.push({m:Math.max(1,+$("e_m").value||1),t,s,p,a:$("e_a").value.trim()});m.ev.sort((a,b)=>a.m-b.m);
+ if(m.hs===null){m.hs=0;m.as=0}if(t==="goal"||t==="pen"||t==="og"){const side=t==="og"?(s==="h"?"a":"h"):s;m[side==="h"?"hs":"as"]++}
+ /* s = time do jogador */touched(m)},
+delev:i=>{const m=byId(cur);dropEv(m,+i);editEv=null;touched(m)},
+clear:()=>{const m=byId(cur);m.hs=m.as=null;m.ev=[];delete m.st;delete m.xi;m.done=m.d<S.date?1:0;touched(m)},
+savem:()=>{const m=byId(cur),h=$("m_h").value,a=$("m_a").value;if(h===a)return toast("Escolha times diferentes.");if(m.orig&&!m.h0){m.h0=m.h;m.a0=m.a}m.h=h;m.a=a;m.d=$("m_d").value||m.d;m.r=+$("m_r").value||m.r;touched(m)},
+delm:()=>{const id=cur;ask("Excluir este jogo?",()=>{const m=byId(id);if(m.orig){m.hs=m.as=null;m.ev=[];toast("Jogo real: resultado removido da tabela.")}else S.matches=S.matches.filter(x=>x!==m);save();render()})},
+newmatch:()=>{const c=comp==="BOU"?"AM":comp;const m=mk(c,1,S.date,ME,c==="AM"?"Real Betis":(S.leagues[c]?.teams.find(t=>t!==ME)||"Milan"));if(S.leagues[c]&&!S.leagues[c].teams.includes(ME))m.h=S.leagues[c].teams[1];if(S.leagues[c])m.r=round||1;save();render();openMatch(m.id)},
+savep:()=>{const p=S.squad.find(x=>x.id===cur);readP(p);save();render();close();toast("Jogador salvo.")},
+xi:()=>{const p=S.squad.find(x=>x.id===cur);if(!p.xi&&S.squad.filter(x=>x.xi).length>=11)return toast("Já há 11 titulares. Tire um antes.");p.xi=!p.xi;save();render();openPlayer(p.id)},
+loan:()=>{const p=S.squad.find(x=>x.id===cur);p.loan=!p.loan;p.xi=false;save();render();openPlayer(p.id)},
+renew:()=>{const p=S.squad.find(x=>x.id===cur),w=+$("n_w").value,y=+$("n_y").value;
+ if(w<demand(p)*.93)return toast(p.name+" recusou: salário baixo.");
+ if(p.age>=33&&y>2)return toast("A diretoria não aprova mais de 2 anos nessa idade.");
+ const bill=S.squad.reduce((s,x)=>s+x.wage,0)-p.wage+w;if(bill>S.wbudget)return toast("Passa do limite salarial. Ajuste em Clube.");
+ p.wage=w;p.end=S.season+1+y;news("✍️ "+p.name+" renovou até "+p.end+" por "+money(w)+"/sem.");save();render();openPlayer(p.id);toast("Proposta aceita!")},
+sell:()=>{const id=cur,p=S.squad.find(x=>x.id===id);ask("Vender "+p.name+" por "+money(value(p))+"?",()=>{book("Venda de jogadores",p.name,value(p));S.squad=S.squad.filter(x=>x!==p);news("💰 "+p.name+" vendido por "+money(value(p))+".");save();render()})},
+sign:()=>{sheet(`<div class="card pad">${pform({name:"",no:40,pos:"ATA",age:22,nat:"BRA",ov:75,wage:40000,end:S.season+4})}<label>Valor da transferência (£)<input id="p_fee" type="number" value="15000000"></label><div class="acts"><button class="btn" data-a="dosign">Contratar</button></div></div>`)},
+dosign:()=>{const n=$("p_name").value.trim(),fee=Math.max(0,+$("p_fee").value||0);if(!n)return toast("Digite o nome.");if(S.squad.some(p=>p.name===n))return toast("Já existe um jogador com esse nome.");if(fee>S.bal)return toast("Caixa insuficiente.");
+ const p={id:Math.max(0,...S.squad.map(x=>x.id))+1,name:"",xi:false,b:{j:0,g:0,a:0,y:0,r:0},susp:0,inj:"",loan:false};readP(p);S.squad.push(p);book("Transferências",n,-fee);news("🆕 "+n+" contratado por "+money(fee)+".");save();render();close()},
+savet:(t,keep)=>{const n=$("t_n").value.trim()||t;if(n!==t){if(Object.values(S.leagues).some(l=>l.teams.includes(n)))return toast("Já existe time com esse nome.");
+  Object.values(S.leagues).forEach(l=>l.teams=l.teams.map(x=>x===t?n:x));S.matches.forEach(m=>{for(const k of ["h","a","h0","a0"])if(m[k]===t)m[k]=n});if(PLBASE[t]){S.alias=S.alias||{};S.alias[n]=S.alias[t]||t;PLBASE[n]=PLBASE[t]}}
+ S.str[n]=+$("t_s").value||64;S.rosters=S.rosters||{};S.rosters[n]=$("t_r").value.split("\n").map(x=>x.trim()).filter(Boolean);save();render();if(!keep)close();return n},
+reset1:()=>ask("Zerar todos os resultados de "+compName(tcomp)+"? Na Premier League 2026/27 só os jogos futuros são zerados.",()=>{S.matches.filter(m=>m.c===tcomp&&!m.orig).forEach(m=>{m.hs=m.as=null;m.ev=[];m.done=0;delete m.xi;delete m.st});save();render()}),
+newleague:()=>sheet(`<div class="card pad"><label>Nome da liga<input id="l_n"></label><label>Times (um por linha, pelo menos 4)<textarea id="l_t" rows="10"></textarea></label><div class="acts"><button class="btn" data-a="donewleague">Criar</button></div></div>`),
+donewleague:()=>{const n=$("l_n").value.trim(),t=[...new Set($("l_t").value.split("\n").map(x=>x.trim()).filter(Boolean))];if(!n||t.length<4)return toast("Informe o nome e 4 times ou mais.");
+ const k="C"+Date.now();S.leagues[k]={n,teams:t};t.forEach(x=>S.str[x]=S.str[x]||70);genLeague(k,S.date,addDays(S.date,150));tcomp=k;save();render();close()},
+club:()=>{S.coach=$("c_coach").value.trim()||S.coach;S.formation=$("c_form").value;S.bal=+$("c_bal").value||0;S.wbudget=+$("c_wb").value||S.wbudget;save();render();toast("Salvo.")},
+export:()=>{const j=JSON.stringify(S);sheet(`<div class="card pad">Baixe o arquivo ou copie o texto.<div class="acts"><a class="btn" download="save-bournemouth.json" href="${URL.createObjectURL(new Blob([j],{type:"application/json"}))}" style="text-decoration:none">Baixar arquivo</a></div><textarea rows="6" readonly>${esc(j)}</textarea></div>`)},
+import:()=>sheet(`<div class="card pad"><label>Arquivo do save<input type="file" id="i_f" accept=".json,application/json"></label><label>ou cole o texto<textarea id="i_t" rows="6"></textarea></label><div class="acts"><button class="btn" data-a="doimport">Carregar</button></div></div>`),
+doimport:async()=>{try{const f=$("i_f").files[0],o=JSON.parse(f?await f.text():$("i_t").value);if(!o.squad||!o.matches||!o.leagues)throw 0;S=o;restoreAlias();migrate();save(true);close();render();toast("Save carregado.")}catch(e){toast("Save inválido.")}},
+season:()=>{const left=S.matches.filter(m=>m.c==="PL"&&m.hs===null).length;ask(left?`Ainda faltam ${left} jogos da Premier League. Encerrar a temporada mesmo assim? Eles serão simulados.`:"Encerrar a temporada e começar a próxima?",()=>{S.matches.filter(m=>m.hs===null&&m.c!=="BR").forEach(m=>simulate(m,true));nextSeason()})},
+wipe:()=>ask("Começar do zero? O save atual será apagado.",()=>{newState();save(true);tab="jogos";comp="BOU";render()})
+};
+document.addEventListener("click",e=>{const el=e.target.closest("[data-a]");if(el)A[el.dataset.a](el.dataset.v)});
+function migrate(){S.matches.forEach(m=>{if(m.real&&m.hs!==null)m.done=1});initFin()}
+/* aplica na hora o que for alterado nos formulários */
+document.addEventListener("change",e=>{if(S.auto===false)return;const el=e.target,id=el.id||"";
+ if(id.startsWith("p_")&&!$("p_fee")){const p=S.squad.find(x=>x.id===cur);if(!p)return;readP(p);$("vh").textContent="valor "+money(value(p));$("p_pot").value=p.pot;$("sb").querySelector('[data-a="sell"]').textContent="Vender por "+money(value(p));save();render()}
+ else if(id.startsWith("c_"))A.club();
+ else if(id.startsWith("r_"))A.saverec();
+ else if(id.startsWith("m_"))A.savem();
+ else if(id.startsWith("t_")){const b=$("sb").querySelector('[data-a="savet"]');if(!b)return;b.dataset.v=A.savet(b.dataset.v,true)||b.dataset.v}
+ else if(el.classList.contains("pl_x")){const m=byId(cur);m.xi=[...document.querySelectorAll(".pl_x:checked")].map(x=>x.value);m.edited=1;save();render()}
+ else return;
+ toast("Salvo automaticamente ✓")});
+addEventListener("pagehide",()=>save());
+addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
+function restoreAlias(){for(const n in (S.alias||{}))PLBASE[n]=PLBASE[S.alias[n]]||PLBASE[n]}
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+if(!S||!S.matches){newState();save()}else{restoreAlias();migrate();save()}
+render();
+</script>
+</body>
+</html>
