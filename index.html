@@ -14,7 +14,8 @@ header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px 
 .adv{margin-left:auto}.top .btn{white-space:nowrap;padding:8px 11px}
 main{max-width:720px;margin:auto;padding:8px}
 nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;background:none;border:0;color:var(--mut);padding:8px 0;font-size:11px}
+nav{overflow-x:auto;scrollbar-width:none}
+nav button{flex:1 0 62px;background:none;border:0;color:var(--mut);padding:8px 0;font-size:11px}
 nav button span{display:block;font-size:19px}
 nav button.on{color:var(--ac)}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -175,7 +176,7 @@ function genReal(){
  mk("FA",3,"2027-01-09",ME,pick(S.leagues.CH.teams),{ko:1,drawn:1});
 }
 function newState(){
- S={v:1,nid:1,date:"2026-12-22",season:2026,leagues:{},str:{},matches:[],squad:[],coach:"Marco Rose",formation:"4-2-3-1",bal:60e6,wbudget:1600000,conf:72,morale:72,news:[],seen:{}};
+ S={v:1,nid:1,date:"2026-12-22",season:2026,leagues:{},str:{},matches:[],squad:[],coach:"Marco Rose",formation:"4-2-3-1",bal:60e6,tr:[],inv:[],wbudget:1600000,conf:72,morale:72,news:[],seen:{}};
  for(const k in L){const teams=L[k].s.split(",").map(x=>{const [n,v]=x.split(":");S.str[n]=v?+v:DEF[k]+rnd(-2,2);return n});S.leagues[k]={n:L[k].n,teams}}
  S.squad=SQUAD.split("\n").map((l,i)=>{const [no,name,pos,age,nat,ov,wage,end,j,g,a,y]=l.split("|");return{id:i+1,no:+no,name,pos,age:+age,nat,ov:+ov,wage:+wage,end:+end,xi:XI.includes(+no),b:{j:+j,g:+g,a:+a,y:+y,r:0},susp:0,inj:"",loan:false}});
  S.elTeams=ELDATA.map(x=>x[0]);for(const t in ELNEW)if(S.str[t]==null)S.str[t]=ELNEW[t];
@@ -195,7 +196,7 @@ const REC={tv:2500000,pat:750000,com:400000,staff:120000,ops:350000,gate:900000,
 const RECN={tv:["Direitos de TV (por semana)",1],pat:["Patrocínio (por semana)",1],com:["Camisas e comercial (por semana)",1],staff:["Comissão técnica (por semana)",-1],ops:["Estádio e operações (por semana)",-1],gate:["Bilheteria (por jogo em casa)",1],win:["Prêmio por vitória",1]};
 const CATIN=["Direitos de TV","Patrocínio","Comercial","Bilheteria","Premiação","Venda de jogadores","Outras receitas"];
 const CATOUT=["Salários","Comissão técnica","Transferências","Base","Estádio e operações","Outras despesas"];
-function book(cat,desc,v,nb){if(!v)return;if(!nb)S.bal+=v;S.fin.push({id:S.nid++,d:S.date,s:S.season,cat,desc,v:Math.round(v),nb:nb?1:0})}
+function book(cat,desc,v,nb){if(!v)return;if(!nb)S.bal+=v;S.fin.push({id:S.nid++,d:S.date,s:S.season,cat,desc,v:Math.round(v),nb:nb?1:0});return S.fin[S.fin.length-1].id}
 function initFin(){if(S.fin)return;S.fin=[];S.rec={...REC};
  if(S.season!==2026)return;const w=25,e="Estimativa de julho a 22/12",bill=S.squad.filter(p=>!p.loan).reduce((a,p)=>a+p.wage,0);
  const home=S.matches.filter(m=>m.real&&m.h===ME).length;
@@ -335,7 +336,25 @@ const leagueChips=()=>Object.entries(S.leagues).map(([k,v])=>[k,v.n]);
 function scorers(m){return ["h","a"].map(s=>m.ev.filter(e=>(["goal","pen"].includes(e.t)&&e.s===s)||(e.t==="og"&&e.s!==s)).map(e=>e.p+" "+e.m+"'"+(e.t==="og"?" (GC)":"")).join(", ")).filter(Boolean).join(" • ")}
 const missing=(m,s)=>m.hs===null?0:Math.max(0,(s==="h"?m.hs:m.as)-m.ev.filter(e=>(["goal","pen"].includes(e.t)&&e.s===s)||(e.t==="og"&&e.s!==s)).length);
 function pastRow(m){const s=m.h===ME?"h":"a",k=missing(m,s),g=scorers(m);return `${mrow(m)}<div class="row" data-a="open" data-v="${m.id}"><div class="g"><small>${esc(compName(m.c))}${g?" · ⚽ "+esc(g):""}</small>${k?`<small style="color:var(--yel)">Falta o autor de ${k} gol(s) seu(s)</small>`:""}</div><button class="btn s">✏️ Editar</button></div>`}
+/* ===== MERCADO E INVESTIDORES ===== */
+const TRT={compra:"🟢 Contratação",venda:"🔴 Venda",emp:"🔵 Empréstimo (saída)",volta:"↩️ Volta de empréstimo",base:"🎓 Base",fim:"⚪ Fim de contrato"};
+let trf="todas",editTr=null,editInv=null;
+function addTr(type,name,from,to,v,fid){S.tr.push({id:S.nid++,d:S.date,s:S.season,type,name,from,to,v:Math.round(v||0),fid:fid||null})}
+const clubList=()=>`<datalist id="clubs">${[...new Set([...Object.values(S.leagues).flatMap(l=>l.teams),...(S.elTeams||[])])].sort().map(t=>`<option value="${esc(t)}">`).join("")}</datalist>`;
+function outSheet(type,id){const p=S.squad.find(x=>x.id===+id);if(!p)return toast("Escolha um jogador.");cur=p.id;const sale=type==="venda";
+ sheet(`<div class="card pad"><b>${sale?"Vender":"Emprestar"} ${esc(p.name)}</b><div class="grid" style="margin-top:8px"><label>De onde sai<input value="${ME}" disabled></label><label>Para onde vai<input id="tr_to" list="clubs" placeholder="Nome do clube" autocomplete="off"></label><label>${sale?"Valor da venda":"Taxa do empréstimo (0 = de graça)"} (£)<input id="tr_v" type="number" min="0" step="100000" value="${sale?value(p):0}"></label></div>${clubList()}<div class="acts"><button class="btn" data-a="${sale?"dosell":"doloan"}">Confirmar</button></div></div>`)}
 const V={
+mercado(){const all=[...S.tr].reverse(),list=all.filter(x=>trf==="todas"||x.type===trf);
+ const sum=t=>S.tr.filter(x=>x.type===t&&x.s===S.season).reduce((a,x)=>a+x.v,0),buy=sum("compra"),sell=sum("venda");
+ const e=editTr!==null&&S.tr.find(x=>x.id===editTr);
+ return `<div class="card pad"><div class="grid3"><label>Gasto<br><b style="font-size:17px;color:var(--red)">${money(buy)}</b></label><label>Vendas<br><b style="font-size:17px;color:var(--green)">${money(sell)}</b></label><label>Saldo<br><b style="font-size:17px;color:var(${sell>=buy?"--green":"--red"})">${money(sell-buy)}</b></label></div><div class="note">Temporada ${S.season}/${String(S.season+1).slice(2)} · Caixa: <b>${money(S.bal)}</b></div></div>`+
+ (e?`<div class="card" id="trform"><h3>Editar transferência</h3><div class="pad"><div class="grid"><label>Jogador<input id="tr_n" value="${esc(e.name)}"></label><label>Valor (£)<input id="tr_v" type="number" min="0" value="${e.v}"></label><label>De onde veio<input id="tr_from" list="clubs" value="${esc(e.from)}"></label><label>Para onde vai<input id="tr_to" list="clubs" value="${esc(e.to)}"></label></div>${clubList()}<div class="acts"><button class="btn" data-a="savetr">Salvar</button><button class="btn g" data-a="canceltr">Cancelar</button></div></div></div>`
+ :`<div class="card"><h3>Nova negociação</h3><div class="pad"><button class="btn" data-a="sign">+ Contratar jogador</button><label style="margin-top:12px">Jogador do elenco para sair<select id="tr_p"><option value="">Escolha…</option>${S.squad.filter(p=>!p.loan).map(p=>`<option value="${p.id}">${p.pos} · ${esc(p.name)} (${money(value(p))})</option>`).join("")}</select></label><div class="acts"><button class="btn r" data-a="mksell">Vender</button><button class="btn g" data-a="mkloan">Emprestar</button></div></div></div>`)+
+ chips([["todas","Todas"],...Object.entries(TRT).map(([k,n])=>[k,n])],trf,"trf")+
+ `<div class="card"><h3>Transferências <span>${list.length}</span></h3>${list.map(x=>`<div class="row"><div class="g"><b>${esc(x.name)}</b><small>${TRT[x.type]} · ${br(x.d)}/${x.d.slice(0,4)}</small><small>De: <b>${esc(x.from||"não informado")}</b> → Para: <b>${esc(x.to||"não informado")}</b></small></div><b>${x.v?money(x.v):"Grátis"}</b><button class="btn g s" data-a="edittr" data-v="${x.id}">✏️</button><button class="btn g s" data-a="deltr" data-v="${x.id}">✕</button></div>`).join("")||'<div class="pad note">Nenhuma transferência ainda.</div>'}</div>`},
+inv(){const e=editInv!==null&&S.inv.find(x=>x.id===editInv);
+ return `<div class="card" id="invform"><h3>${e?"Editar investidor":"Novo investidor"}</h3><div class="pad"><label>Nome<input id="iv_n" value="${e?esc(e.name):""}"></label><label style="margin-top:8px">Descrição<textarea id="iv_d" rows="4">${e?esc(e.desc):""}</textarea></label><div class="acts"><button class="btn" data-a="saveinv">${e?"Salvar":"Adicionar"}</button>${e?'<button class="btn g" data-a="cancelinv">Cancelar</button>':""}</div></div></div>
+ <div class="card"><h3>Investidores do clube <span>${S.inv.length}</span></h3>${S.inv.map(x=>`<div class="row"><div class="g"><b>${esc(x.name)}</b><small style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(x.desc)}</small></div><button class="btn g s" data-a="editinv" data-v="${x.id}">✏️</button><button class="btn g s" data-a="delinv" data-v="${x.id}">✕</button></div>`).join("")||'<div class="pad note">Nenhum investidor cadastrado.</div>'}</div>`},
 fin(){const per=S.fin.filter(x=>fper==="tudo"||x.s===S.season);const sum=f=>per.filter(f).reduce((a,x)=>a+x.v,0);
  const inc=sum(x=>x.v>0),exp=sum(x=>x.v<0),profit=inc+exp;
  const bill=S.squad.filter(p=>!p.loan).reduce((a,p)=>a+p.wage,0),R=S.rec;
@@ -385,7 +404,7 @@ clube(){const pos=table("PL").findIndex(x=>x.t===ME)+1;
 function render(){const n=nextMine();
  $("top").innerHTML=`${crest(ME)}<div><b>AFC Bournemouth</b><small>${br(S.date)}/${S.date.slice(0,4)} · ${money(S.bal)}</small></div><button class="btn g s adv" data-a="${S.auto===false?"savenow":"auto"}">${S.auto===false?"💾 Salvar":"💾 ✓"}</button>${n?`<button class="btn" data-a="open" data-v="${n.id}">Próximo ▸</button>`:`<button class="btn" data-a="season">Nova temporada</button>`}`;
  $("main").innerHTML=V[tab]();
- $("nav").innerHTML=[["jogos","⚽","Jogos"],["tabelas","🏆","Tabelas"],["elenco","👕","Elenco"],["stats","📊","Stats"],["fin","💰","Finanças"],["clube","🏟️","Clube"]].map(([k,i,t])=>`<button class="${k===tab?"on":""}" data-a="tab" data-v="${k}"><span>${i}</span>${t}</button>`).join("")}
+ $("nav").innerHTML=[["jogos","⚽","Jogos"],["tabelas","🏆","Tabelas"],["elenco","👕","Elenco"],["stats","📊","Stats"],["mercado","🔁","Mercado"],["fin","💰","Finanças"],["inv","🤝","Investidores"],["clube","🏟️","Clube"]].map(([k,i,t])=>`<button class="${k===tab?"on":""}" data-a="tab" data-v="${k}"><span>${i}</span>${t}</button>`).join("");const on=$("nav").querySelector(".on");if(on)on.scrollIntoView({block:"nearest",inline:"nearest"})}
 function playoffView(code){if(!POCODES.includes(code))return '<div class="note">Esta liga não tem playoffs: o título e o rebaixamento saem direto da tabela.</div>';
  const po=S.po[code];let h=`<div class="card"><h3>Playoffs ${po?.champ?"<span>Vencedor: "+esc(po.champ)+"</span>":""}</h3><div class="pad acts"><button class="btn" data-a="genpo">${po?"Refazer com a tabela atual":"Gerar com a tabela atual"}</button>${po?'<button class="btn g" data-a="simpo">Simular próxima fase</button><button class="btn r" data-a="delpo">Apagar</button>':""}</div></div>`;
  if(!po)return h;
@@ -448,7 +467,7 @@ function nextSeason(){
  if(!pl.slice(-3).includes(ME))swap("PL","CH",pl,ch,3,2);else toast("O Bournemouth escapa do rebaixamento nesta versão.");
  swap("CH","L1",ch,l1,3,2);swap("L1","L2",l1,l2,4,3);
  const champ=pl[0],pos=pl.indexOf(ME)+1;S.season++;const y=S.season;
- const leaving=S.squad.filter(p=>p.end<=y);S.squad=S.squad.filter(p=>p.end>y);
+ const leaving=S.squad.filter(p=>p.end<=y);S.squad=S.squad.filter(p=>p.end>y);leaving.forEach(p=>addTr("fim",p.name,ME,"Sem clube",0));
  S.squad.forEach(p=>{const c0=calcValue(p);p.age++;p.b={j:0,g:0,a:0,y:0,r:0};const grow=p.pot>p.ov?Math.min(p.pot,p.ov+rnd(3,6)):0;p.susp=0;p.inj="";p.loan=false;p.ov=Math.min(99,Math.max(50,p.ov+(p.age<24?rnd(0,3):p.age>31?-rnd(0,3):rnd(-1,1))));if(grow)p.ov=Math.max(p.ov,grow);if(p.val!=null&&c0)p.val=Math.round(p.val*calcValue(p)/c0/1e5)*1e5});
  S.matches=[];S.tb={};S.po={};S.date=y+"-07-01";book("Premiação","Premiação da liga ("+pos+"º)",Math.max(10,130-pos*5)*1e6);
  for(const k of Object.keys(S.leagues))k==="BR"?genLeague(k,(y+1)+"-01-28",(y+1)+"-12-05"):genLeague(k,y+"-08-14",(y+1)+"-05-28");
@@ -459,7 +478,7 @@ function nextSeason(){
 const A={
 auto:()=>{S.auto=S.auto===false;save(true);render();toast(S.auto?"Salvamento automático ligado.":"Automático desligado. Toque em 💾 Salvar para guardar.")},
 savenow:()=>{save(true);toast(dirty?"Não foi possível salvar. Exporte o save.":"Tudo salvo ✓")},
-tab:v=>{tab=v;render();scrollTo(0,0)},view:v=>{view=v;render()},fper:v=>{fper=v;render()},
+tab:v=>{tab=v;editTr=editInv=null;render();scrollTo(0,0)},view:v=>{view=v;render()},fper:v=>{fper=v;render()},
 saverec:()=>{for(const k in RECN)S.rec[k]=Math.max(0,+$("r_"+k).value||0);save();render();toast("Valores salvos.")},
 savefin:()=>{const sg=+$("f_t").value,v=sg*Math.abs(+$("f_v").value||0),c=$("f_c").value,d=$("f_d").value.trim()||"Lançamento manual";if(!v)return toast("Digite o valor.");
  const e=editFin!==null&&S.fin.find(x=>x.id===editFin);if(e){if(!e.nb)S.bal+=v-e.v;Object.assign(e,{cat:c,desc:d,v})}else book(c,d,v);editFin=null;save();render();toast("Lançamento salvo.")},
@@ -469,7 +488,7 @@ youth:v=>{const t=TIER[v];if(S.bal<t.cost)return toast("Caixa insuficiente.");co
  let n=typed;if(n&&S.squad.some(p=>p.name===n))return toast("Já existe um jogador com esse nome.");while(!n||S.squad.some(p=>p.name===n))n=pick(FN)+" "+pick(LN);
  const nos=new Set(S.squad.map(p=>p.no));let no=40;while(nos.has(no))no++;const ov=rnd(...t.ov);
  const p={id:Math.max(0,...S.squad.map(x=>x.id))+1,no,name:n,pos:$("y_pos").value||pick(POS),age:rnd(15,18),nat:pick(["BRA","ENG"]),ov,pot:rnd(...t.pot),wage:t.wage,end:S.season+4,tier:v,xi:false,b:{j:0,g:0,a:0,y:0,r:0},susp:0,inj:"",loan:false};
- S.squad.push(p);book("Base",t.n+": "+n,-t.cost);news(t.i+" "+n+" promovido ("+t.n+").");save();render();openPlayer(p.id);toast("Jogador criado!")},
+ S.squad.push(p);addTr("base",n,"Base do Bournemouth",ME,t.cost,book("Base",t.n+": "+n,-t.cost));news(t.i+" "+n+" promovido ("+t.n+").");save();render();openPlayer(p.id);toast("Jogador criado!")},
 nobase:()=>{S.nobase=S.nobase?0:1;save();render()},
 edev:i=>{editEv=+i;openMatch(cur);const e=byId(cur).ev[+i];for(const [k,v] of [["t",e.t],["s",e.s],["m",e.m],["p",e.p],["a",e.a]])$("e_"+k).value=v;$("evform").scrollIntoView()},
 fill:()=>{const m=byId(cur);let n=0;document.querySelectorAll(".mg").forEach(g=>{const p=g.querySelector(".mp").value.trim();if(!p)return;n++;m.ev.push(G(Math.max(1,+g.querySelector(".mm").value||45),g.dataset.s,p,g.querySelector(".ma").value.trim()))});if(!n)return toast("Escreva quem fez o gol.");m.ev.sort((a,b)=>a.m-b.m);touched(m);toast("Gols salvos.")},
@@ -512,16 +531,31 @@ delm:()=>{const id=cur;ask("Excluir este jogo?",()=>{const m=byId(id);if(m.orig)
 newmatch:()=>{const c=comp==="BOU"?"AM":comp;const m=mk(c,1,S.date,ME,c==="AM"?"Real Betis":teamsOf(c).find(t=>t!==ME)||"Milan");save();render();openMatch(m.id)},
 savep:()=>{const p=S.squad.find(x=>x.id===cur);readP(p);save();render();close();toast("Jogador salvo.")},
 xi:()=>{const p=S.squad.find(x=>x.id===cur);if(!p.xi&&S.squad.filter(x=>x.xi).length>=11)return toast("Já há 11 titulares. Tire um antes.");p.xi=!p.xi;save();render();openPlayer(p.id)},
-loan:()=>{const p=S.squad.find(x=>x.id===cur);p.loan=!p.loan;p.xi=false;save();render();openPlayer(p.id)},
+loan:()=>{const p=S.squad.find(x=>x.id===cur);if(!p.loan)return outSheet("emp",p.id);
+ const last=[...S.tr].reverse().find(x=>x.type==="emp"&&x.name===p.name);p.loan=false;addTr("volta",p.name,last?last.to:"",ME,0);save();render();openPlayer(p.id)},
 renew:()=>{const p=S.squad.find(x=>x.id===cur),w=+$("n_w").value,y=+$("n_y").value;
  if(w<demand(p)*.93)return toast(p.name+" recusou: salário baixo.");
  if(p.age>=33&&y>2)return toast("A diretoria não aprova mais de 2 anos nessa idade.");
  const bill=S.squad.reduce((s,x)=>s+x.wage,0)-p.wage+w;if(bill>S.wbudget)return toast("Passa do limite salarial. Ajuste em Clube.");
  p.wage=w;p.end=S.season+1+y;news("✍️ "+p.name+" renovou até "+p.end+" por "+money(w)+"/sem.");save();render();openPlayer(p.id);toast("Proposta aceita!")},
-sell:()=>{const id=cur,p=S.squad.find(x=>x.id===id);ask("Vender "+p.name+" por "+money(value(p))+"?",()=>{book("Venda de jogadores",p.name,value(p));S.squad=S.squad.filter(x=>x!==p);news("💰 "+p.name+" vendido por "+money(value(p))+".");save();render()})},
-sign:()=>{sheet(`<div class="card pad">${pform({name:"",no:40,pos:"ATA",age:22,nat:"BRA",ov:75,wage:40000,end:S.season+4})}<label>Valor da transferência (£)<input id="p_fee" type="number" value="15000000"></label><div class="acts"><button class="btn" data-a="dosign">Contratar</button></div></div>`)},
-dosign:()=>{const n=$("p_name").value.trim(),fee=Math.max(0,+$("p_fee").value||0);if(!n)return toast("Digite o nome.");if(S.squad.some(p=>p.name===n))return toast("Já existe um jogador com esse nome.");if(fee>S.bal)return toast("Caixa insuficiente.");
- const p={id:Math.max(0,...S.squad.map(x=>x.id))+1,name:"",xi:false,b:{j:0,g:0,a:0,y:0,r:0},susp:0,inj:"",loan:false};readP(p);S.squad.push(p);book("Transferências",n,-fee);news("🆕 "+n+" contratado por "+money(fee)+".");save();render();close()},
+sell:()=>outSheet("venda",cur),
+mksell:()=>outSheet("venda",$("tr_p").value),mkloan:()=>outSheet("emp",$("tr_p").value),
+dosell:()=>{const p=S.squad.find(x=>x.id===cur),to=$("tr_to").value.trim(),v=Math.max(0,+$("tr_v").value||0);if(!p)return;if(!to)return toast("Diga para onde o jogador vai.");
+ const fid=book("Venda de jogadores",p.name,v);addTr("venda",p.name,ME,to,v,fid);S.squad=S.squad.filter(x=>x!==p);news("💰 "+p.name+" vendido para "+to+" por "+money(v)+".");save();close();render();toast("Venda concluída.")},
+doloan:()=>{const p=S.squad.find(x=>x.id===cur),to=$("tr_to").value.trim(),v=Math.max(0,+$("tr_v").value||0);if(!p)return;if(!to)return toast("Diga para onde o jogador vai.");
+ const fid=book("Outras receitas","Empréstimo: "+p.name,v);p.loan=true;p.xi=false;addTr("emp",p.name,ME,to,v,fid);news("🔵 "+p.name+" emprestado para "+to+".");save();close();render();toast("Empréstimo concluído.")},
+trf:v=>{trf=v;render()},edittr:v=>{editTr=+v;render();$("trform").scrollIntoView({block:"center"})},canceltr:()=>{editTr=null;render()},
+savetr:()=>{const x=S.tr.find(t=>t.id===editTr),n=$("tr_n").value.trim(),v=Math.max(0,Math.round(+$("tr_v").value||0));if(!n)return toast("Digite o nome.");
+ const f=x.fid&&S.fin.find(q=>q.id===x.fid);if(f){const nv=f.v<0?-v:v;if(!f.nb)S.bal+=nv-f.v;f.v=nv}
+ else if(v&&["compra","venda","emp"].includes(x.type))x.fid=book(x.type==="compra"?"Transferências":x.type==="venda"?"Venda de jogadores":"Outras receitas",n,x.type==="compra"?-v:v);
+ Object.assign(x,{name:n,v,from:$("tr_from").value.trim(),to:$("tr_to").value.trim()});editTr=null;save();render();toast("Transferência salva.")},
+deltr:v=>ask("Apagar este registro? O dinheiro dele é desfeito nas Finanças. O elenco não muda.",()=>{const x=S.tr.find(t=>t.id===+v),f=x.fid&&S.fin.find(q=>q.id===x.fid);if(f){if(!f.nb)S.bal-=f.v;S.fin=S.fin.filter(q=>q!==f)}S.tr=S.tr.filter(t=>t!==x);editTr=null;save();render()}),
+saveinv:()=>{const n=$("iv_n").value.trim(),d=$("iv_d").value.trim();if(!n)return toast("Digite o nome do investidor.");const e=editInv!==null&&S.inv.find(x=>x.id===editInv);if(e)Object.assign(e,{name:n,desc:d});else S.inv.push({id:S.nid++,name:n,desc:d});editInv=null;save();render();toast("Investidor salvo.")},
+editinv:v=>{editInv=+v;render();$("invform").scrollIntoView({block:"center"})},cancelinv:()=>{editInv=null;render()},
+delinv:v=>ask("Excluir este investidor?",()=>{S.inv=S.inv.filter(x=>x.id!==+v);editInv=null;save();render()}),
+sign:()=>{sheet(`<div class="card pad">${pform({name:"",no:40,pos:"ATA",age:22,nat:"BRA",ov:75,wage:40000,end:S.season+4})}<div class="grid"><label>De onde veio<input id="tr_from" list="clubs" placeholder="Nome do clube" autocomplete="off"></label><label>Para onde vai<input value="${ME}" disabled></label></div><label>Valor da transferência (£)<input id="p_fee" type="number" value="15000000"></label>${clubList()}<div class="acts"><button class="btn" data-a="dosign">Contratar</button></div></div>`)},
+dosign:()=>{const n=$("p_name").value.trim(),fee=Math.max(0,+$("p_fee").value||0);if(!n)return toast("Digite o nome.");const from=$("tr_from").value.trim();if(!from)return toast("Diga de onde o jogador veio.");if(S.squad.some(p=>p.name===n))return toast("Já existe um jogador com esse nome.");if(fee>S.bal)return toast("Caixa insuficiente.");
+ const p={id:Math.max(0,...S.squad.map(x=>x.id))+1,name:"",xi:false,b:{j:0,g:0,a:0,y:0,r:0},susp:0,inj:"",loan:false};readP(p);S.squad.push(p);addTr("compra",n,from,ME,fee,book("Transferências",n,-fee));news("🆕 "+n+" contratado do "+from+" por "+money(fee)+".");save();render();close()},
 savet:(t,keep)=>{const n=$("t_n").value.trim()||t;if(n!==t){if(teamsOf(tcomp).includes(n)||Object.values(S.leagues).some(l=>l.teams.includes(n)))return toast("Já existe time com esse nome.");
   Object.values(S.leagues).forEach(l=>l.teams=l.teams.map(x=>x===t?n:x));S.matches.forEach(m=>{for(const k of ["h","a","h0","a0"])if(m[k]===t)m[k]=n});S.elTeams=S.elTeams.map(x=>x===t?n:x);for(const c in S.tb)if(S.tb[c][t]){S.tb[c][n]=S.tb[c][t];delete S.tb[c][t]}for(const c in S.po){S.po[c].seeds=S.po[c].seeds.map(x=>x===t?n:x);if(S.po[c].champ===t)S.po[c].champ=n}}
  S.str[n]=+$("t_s").value||64;S.rosters=S.rosters||{};S.rosters[n]=$("t_r").value.split("\n").map(x=>x.trim()).filter(Boolean);save();render();if(!keep)close();return n},
@@ -537,7 +571,9 @@ season:()=>{const left=S.matches.filter(m=>m.c==="PL"&&m.hs===null).length;ask(l
 wipe:()=>ask("Começar do zero? O save atual será apagado.",()=>{newState();save(true);tab="jogos";comp="BOU";render()})
 };
 document.addEventListener("click",e=>{const el=e.target.closest("[data-a]");if(el)A[el.dataset.a](el.dataset.v)});
-function migrate(){S.matches.forEach(m=>{if(m.real&&m.hs!==null)m.done=1});initFin();if(S.v>=2)return;
+function initMarket(){S.inv=S.inv||[];if(S.tr)return;S.tr=[];
+ (S.fin||[]).filter(x=>!x.nb&&(x.cat==="Venda de jogadores"||(x.cat==="Transferências"&&x.v<0))).forEach(x=>{const sale=x.cat==="Venda de jogadores";S.tr.push({id:S.nid++,d:x.d,s:x.s,type:sale?"venda":"compra",name:x.desc,from:sale?ME:"",to:sale?"":ME,v:Math.abs(x.v),fid:x.id})})}
+function migrate(){S.matches.forEach(m=>{if(m.real&&m.hs!==null)m.done=1});initFin();initMarket();if(S.v>=2)return;
  S.elTeams=ELDATA.map(x=>x[0]);for(const t in ELNEW)if(S.str[t]==null)S.str[t]=ELNEW[t];S.po={};S.tb={PL:baseStart("PL"),EL:baseStart("EL")};
  S.matches.forEach(m=>{if(m.c==="EL"&&m.real&&m.r<=5&&!m.orig){m.orig=[...ORIGEL[m.r-1]];m.oe=[]}});
  /* passa o que os outros jogos já somavam para a tabela e tira esses jogos */
