@@ -329,6 +329,17 @@ function stats(filter){const R={},get=n=>R[n]||(R[n]={n,j:0,g:0,a:0,y:0,r:0,t:ME
  for(const m of S.matches){if(filter!=="ALL"&&m.c!==filter)continue;if(m.hs===null&&!m.ev.length)continue;cnt(m,m.ev,1);if(m.oe&&!S.nobase)cnt(m,m.oe,-1);
   if(m.xi&&m.hs!==null)m.xi.forEach(n=>get(n).j++)}
  return R}
+/* ===== APROVEITAMENTO ===== */
+const played_=()=>S.matches.filter(m=>(m.h===ME||m.a===ME)&&m.hs!==null&&m.c!=="BR").sort((a,b)=>a.d.localeCompare(b.d)||a.id-b.id);
+const resOf=m=>{const [f,c]=m.h===ME?[m.hs,m.as]:[m.as,m.hs];return f>c?"V":f<c?"D":"E"};
+const coachOf=m=>m.tec||S.coach;
+function rec(ms){const r={j:0,v:0,e:0,d:0,gp:0,gc:0,cs:0};for(const m of ms){const [f,c]=m.h===ME?[m.hs,m.as]:[m.as,m.hs];r.j++;r[resOf(m).toLowerCase()]++;r.gp+=f;r.gc+=c;if(!c)r.cs++}return r}
+const pct=r=>r.j?((r.v*3+r.e)/(r.j*3)*100).toFixed(1).replace(".",",")+"%":"-";
+const recCard=(title,r,sub)=>`<div class="card"><h3>${esc(title)} <span>${esc(sub||"")}</span></h3><div class="pad"><div class="grid3"><label>Aproveitamento<br><b style="font-size:22px;color:var(--ac)">${pct(r)}</b></label><label>Jogos<br><b style="font-size:22px">${r.j}</b></label><label>Saldo de gols<br><b style="font-size:22px">${r.gp-r.gc>0?"+":""}${r.gp-r.gc}</b></label></div><div class="grid3" style="margin-top:10px"><label>Vitórias<br><b style="font-size:20px;color:var(--green)">${r.v}</b></label><label>Empates<br><b style="font-size:20px;color:var(--yel)">${r.e}</b></label><label>Derrotas<br><b style="font-size:20px;color:var(--red)">${r.d}</b></label></div><div class="note">Gols: ${r.gp} marcados · ${r.gc} sofridos · ${r.cs} jogo(s) sem sofrer gol</div></div></div>`;
+const recTable=(title,rows)=>`<div class="card tw"><h3>${title}</h3><table><tr><th class="l" style="padding-left:12px"></th><th>J</th><th>V</th><th>E</th><th>D</th><th>Gols</th><th>Aprov.</th></tr>${rows.map(([n,r])=>`<tr><td class="l" style="padding-left:12px">${esc(n)}</td><td>${r.j}</td><td>${r.v}</td><td>${r.e}</td><td>${r.d}</td><td>${r.gp}:${r.gc}</td><td><b>${pct(r)}</b></td></tr>`).join("")}</table></div>`;
+/* guarda a temporada que termina, antes de apagar os jogos */
+function saveHist(season){const ms=played_().filter(m=>m.c!=="AM");S.hist=S.hist||[];if(!ms.length)return;
+ S.hist.push({s:season,team:rec(ms),coaches:[...new Set(ms.map(coachOf))].map(n=>[n,rec(ms.filter(m=>coachOf(m)===n))])})}
 /* ===== TELAS ===== */
 function mrow(m){const mine=m.h===ME||m.a===ME;return `<div class="m ${mine?"me":""}" data-a="open" data-v="${m.id}"><div class="d">${br(m.d)}<br>${m.hs!==null?(m.pen?"Pên. "+(m.pen==="h"?"◀":"▶"):m.real&&!m.edited?"Fim":m.edited?"Edit.":"Sim."):""}</div><div class="h"><span>${esc(m.h)}</span>${crest(m.h)}</div><div class="sc">${m.hs===null?"x":m.hs+" - "+m.as}</div><div class="a">${crest(m.a)}<span>${esc(m.a)}</span></div></div>`}
 const chips=(list,sel,act)=>`<div class="chips">${list.map(([k,n])=>`<button class="${k===sel?"on":""}" data-a="${act}" data-v="${k}">${esc(n)}</button>`).join("")}</div>`;
@@ -344,6 +355,18 @@ const clubList=()=>`<datalist id="clubs">${[...new Set([...Object.values(S.leagu
 function outSheet(type,id){const p=S.squad.find(x=>x.id===+id);if(!p)return toast("Escolha um jogador.");cur=p.id;const sale=type==="venda";
  sheet(`<div class="card pad"><b>${sale?"Vender":"Emprestar"} ${esc(p.name)}</b><div class="grid" style="margin-top:8px"><label>De onde sai<input value="${ME}" disabled></label><label>Para onde vai<input id="tr_to" list="clubs" placeholder="Nome do clube" autocomplete="off"></label><label>${sale?"Valor da venda":"Taxa do empréstimo (0 = de graça)"} (£)<input id="tr_v" type="number" min="0" step="100000" value="${sale?value(p):0}"></label></div>${clubList()}<div class="acts"><button class="btn" data-a="${sale?"dosell":"doloan"}">Confirmar</button></div></div>`)}
 const V={
+aprov(){const all=played_(),of=all.filter(m=>m.c!=="AM"),season=S.season+"/"+String(S.season+1).slice(2);
+ const mine=of.filter(m=>coachOf(m)===S.coach),others=[...new Set(of.map(coachOf))].filter(n=>n!==S.coach);
+ const color={V:"var(--green)",E:"var(--yel)",D:"var(--red)"};
+ let win=0,inv=0,bw=0,bi=0;for(const m of of){const r=resOf(m);win=r==="V"?win+1:0;inv=r!=="D"?inv+1:0;bw=Math.max(bw,win);bi=Math.max(bi,inv)}
+ const comps=[...new Set(all.map(m=>m.c))];
+ let h=recCard("Time na temporada "+season,rec(of),"jogos oficiais")+recCard("Treinador: "+S.coach,rec(mine),"temporada "+season);
+ if(others.length)h+=recTable("Outros treinadores na temporada",others.map(n=>[n,rec(of.filter(m=>coachOf(m)===n))]));
+ h+=`<div class="card"><h3>Últimos jogos <span>o mais recente à direita</span></h3><div class="pad" style="display:flex;gap:6px;flex-wrap:wrap">${of.slice(-10).map(m=>{const r=resOf(m);return `<button class="btn s" data-a="open" data-v="${m.id}" style="background:${color[r]};color:#000">${r}</button>`}).join("")||'<span class="note">Nenhum jogo ainda.</span>'}</div><div class="pad note">Sequência atual: ${win?win+" vitória(s) seguida(s)":inv?inv+" jogo(s) sem perder":"0"} · Maior sequência de vitórias: ${bw} · Maior invencibilidade: ${bi}</div></div>`;
+ h+=recTable("Por competição",comps.map(c=>[compName(c),rec(all.filter(m=>m.c===c))]));
+ h+=recTable("Casa e fora",[["Em casa",rec(of.filter(m=>m.h===ME&&!m.neutral))],["Fora",rec(of.filter(m=>m.a===ME&&!m.neutral))],...(of.some(m=>m.neutral)?[["Campo neutro",rec(of.filter(m=>m.neutral))]]:[])]);
+ if(S.hist?.length)h+=recTable("Temporadas anteriores",[...S.hist].reverse().flatMap(x=>{const n=x.s+"/"+String(x.s+1).slice(2);return [[n+" · Time",x.team],...x.coaches.map(([c,r])=>[n+" · "+c,r])]}));
+ return h+'<div class="note">Aproveitamento = pontos ganhos (vitória 3, empate 1) sobre os pontos possíveis. Jogo decidido nos pênaltis conta como empate. Amistosos entram só em "Por competição". Para registrar um novo treinador, mude o nome na aba Clube: os jogos já disputados ficam com o anterior.</div>'},
 mercado(){const all=[...S.tr].reverse(),list=all.filter(x=>trf==="todas"||x.type===trf);
  const sum=t=>S.tr.filter(x=>x.type===t&&x.s===S.season).reduce((a,x)=>a+x.v,0),buy=sum("compra"),sell=sum("venda");
  const e=editTr!==null&&S.tr.find(x=>x.id===editTr);
@@ -361,12 +384,12 @@ fin(){const per=S.fin.filter(x=>fper==="tudo"||x.s===S.season);const sum=f=>per.
  const week=R.tv+R.pat+R.com-R.staff-R.ops-bill;
  const group=(t,sign)=>{const g={};per.filter(x=>x.v*sign>0).forEach(x=>g[x.cat]=(g[x.cat]||0)+x.v);return `<div class="card"><h3>${t} <span>${money(sign>0?inc:exp)}</span></h3>${Object.entries(g).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).map(([c,v])=>`<div class="row"><div class="g">${esc(c)}</div><b style="color:var(${sign>0?"--green":"--red"})">${money(v)}</b></div>`).join("")||'<div class="pad note">Nada ainda.</div>'}</div>`};
  const e=editFin!==null&&S.fin.find(x=>x.id===editFin);
- const cats=[...CATIN,...CATOUT];
+ const cats=[...new Set([...CATIN,...CATOUT,...S.fin.map(x=>x.cat)])];
  return chips([["atual","Temporada "+S.season+"/"+String(S.season+1).slice(2)],["tudo","Todas"]],fper,"fper")+
  `<div class="card pad"><div class="grid3"><label>Receitas<br><b style="font-size:17px;color:var(--green)">${money(inc)}</b></label><label>Despesas<br><b style="font-size:17px;color:var(--red)">${money(-exp)}</b></label><label>${profit>=0?"Lucro":"Prejuízo"}<br><b style="font-size:17px;color:var(${profit>=0?"--green":"--red"})">${money(profit)}</b></label></div><div class="note">Caixa: <b>${money(S.bal)}</b> · Resultado fixo por semana: <b>${money(week)}</b> (sem bilheteria e prêmios)</div></div>`+
  group("O que o clube ganha",1)+group("O que o clube gasta",-1)+
  `<div class="card"><h3>Valores fixos (pode mudar) <span>em £</span></h3><div class="pad grid">${Object.entries(RECN).map(([k,[n]])=>`<label>${n}<input id="r_${k}" type="number" step="10000" value="${R[k]}"></label>`).join("")}<label>Salários por semana<input disabled value="${bill}"></label></div><div class="pad"><button class="btn" data-a="saverec">Salvar valores</button><div class="note">Salários mudam na aba Elenco. Todos os valores são estimativas.</div></div></div>
- <div class="card" id="finform"><h3>${e?"Editar lançamento":"Novo lançamento"}</h3><div class="pad"><div class="grid"><label>Tipo<select id="f_t"><option value="1">Receita</option><option value="-1" ${e&&e.v<0?"selected":""}>Despesa</option></select></label><label>Categoria<select id="f_c">${cats.map(c=>`<option ${e&&e.cat===c?"selected":""}>${c}</option>`).join("")}</select></label><label>Descrição<input id="f_d" value="${e?esc(e.desc):""}"></label><label>Valor (£)<input id="f_v" type="number" value="${e?Math.abs(e.v):""}"></label></div><div class="acts"><button class="btn" data-a="savefin">${e?"Salvar":"Adicionar"}</button>${e?'<button class="btn g" data-a="cancelfin">Cancelar</button>':""}</div></div></div>
+ <div class="card" id="finform"><h3>${e?"Editar lançamento":"Novo lançamento"}</h3><div class="pad"><div class="grid"><label>Tipo<select id="f_t"><option value="1">Receita</option><option value="-1" ${e&&e.v<0?"selected":""}>Despesa</option></select></label><label>Categoria<select id="f_c">${cats.map(c=>`<option value="${esc(c)}" ${e&&e.cat===c?"selected":""}>${esc(c)}</option>`).join("")}<option value="__nova">✏️ Escrever outra…</option></select></label><label id="f_nw" style="display:none;grid-column:1/-1">Nome da nova categoria<input id="f_n" maxlength="40" placeholder="Ex.: Premiação de torneio amistoso" autocomplete="off"></label><label>Descrição<input id="f_d" value="${e?esc(e.desc):""}"></label><label>Valor (£)<input id="f_v" type="number" value="${e?Math.abs(e.v):""}"></label></div><div class="acts"><button class="btn" data-a="savefin">${e?"Salvar":"Adicionar"}</button>${e?'<button class="btn g" data-a="cancelfin">Cancelar</button>':""}</div></div></div>
  <div class="card"><h3>Lançamentos <span>${per.length}</span></h3>${[...per].reverse().slice(0,60).map(x=>`<div class="row"><div class="g">${esc(x.cat)}<small>${br(x.d)} · ${esc(x.desc)}</small></div><b style="color:var(${x.v>0?"--green":"--red"})">${money(x.v)}</b><button class="btn g s" data-a="editfin" data-v="${x.id}">✏️</button><button class="btn g s" data-a="delfin" data-v="${x.id}">✕</button></div>`).join("")}</div>`},
 jogos(){const ms=S.matches.filter(m=>m.h===ME||m.a===ME).sort((a,b)=>a.d.localeCompare(b.d)),cs=[...new Set(ms.map(m=>m.c))];
  if(comp!=="BOU"&&!cs.includes(comp))comp="BOU";const f=m=>comp==="BOU"||m.c===comp;
@@ -404,7 +427,7 @@ clube(){const pos=table("PL").findIndex(x=>x.t===ME)+1;
 function render(){const n=nextMine();
  $("top").innerHTML=`${crest(ME)}<div><b>AFC Bournemouth</b><small>${br(S.date)}/${S.date.slice(0,4)} · ${money(S.bal)}</small></div><button class="btn g s adv" data-a="${S.auto===false?"savenow":"auto"}">${S.auto===false?"💾 Salvar":"💾 ✓"}</button>${n?`<button class="btn" data-a="open" data-v="${n.id}">Próximo ▸</button>`:`<button class="btn" data-a="season">Nova temporada</button>`}`;
  $("main").innerHTML=V[tab]();
- $("nav").innerHTML=[["jogos","⚽","Jogos"],["tabelas","🏆","Tabelas"],["elenco","👕","Elenco"],["stats","📊","Stats"],["mercado","🔁","Mercado"],["fin","💰","Finanças"],["inv","🤝","Investidores"],["clube","🏟️","Clube"]].map(([k,i,t])=>`<button class="${k===tab?"on":""}" data-a="tab" data-v="${k}"><span>${i}</span>${t}</button>`).join("");const on=$("nav").querySelector(".on");if(on)on.scrollIntoView({block:"nearest",inline:"nearest"})}
+ $("nav").innerHTML=[["jogos","⚽","Jogos"],["tabelas","🏆","Tabelas"],["aprov","📈","Aproveit."],["elenco","👕","Elenco"],["stats","📊","Stats"],["mercado","🔁","Mercado"],["fin","💰","Finanças"],["inv","🤝","Investidores"],["clube","🏟️","Clube"]].map(([k,i,t])=>`<button class="${k===tab?"on":""}" data-a="tab" data-v="${k}"><span>${i}</span>${t}</button>`).join("");const on=$("nav").querySelector(".on");if(on)on.scrollIntoView({block:"nearest",inline:"nearest"})}
 function playoffView(code){if(!POCODES.includes(code))return '<div class="note">Esta liga não tem playoffs: o título e o rebaixamento saem direto da tabela.</div>';
  const po=S.po[code];let h=`<div class="card"><h3>Playoffs ${po?.champ?"<span>Vencedor: "+esc(po.champ)+"</span>":""}</h3><div class="pad acts"><button class="btn" data-a="genpo">${po?"Refazer com a tabela atual":"Gerar com a tabela atual"}</button>${po?'<button class="btn g" data-a="simpo">Simular próxima fase</button><button class="btn r" data-a="delpo">Apagar</button>':""}</div></div>`;
  if(!po)return h;
@@ -469,7 +492,7 @@ function nextSeason(){
  const champ=pl[0],pos=pl.indexOf(ME)+1;S.season++;const y=S.season;
  const leaving=S.squad.filter(p=>p.end<=y);S.squad=S.squad.filter(p=>p.end>y);leaving.forEach(p=>addTr("fim",p.name,ME,"Sem clube",0));
  S.squad.forEach(p=>{const c0=calcValue(p);p.age++;p.b={j:0,g:0,a:0,y:0,r:0};const grow=p.pot>p.ov?Math.min(p.pot,p.ov+rnd(3,6)):0;p.susp=0;p.inj="";p.loan=false;p.ov=Math.min(99,Math.max(50,p.ov+(p.age<24?rnd(0,3):p.age>31?-rnd(0,3):rnd(-1,1))));if(grow)p.ov=Math.max(p.ov,grow);if(p.val!=null&&c0)p.val=Math.round(p.val*calcValue(p)/c0/1e5)*1e5});
- S.matches=[];S.tb={};S.po={};S.date=y+"-07-01";book("Premiação","Premiação da liga ("+pos+"º)",Math.max(10,130-pos*5)*1e6);
+ saveHist(y-1);S.matches=[];S.tb={};S.po={};S.date=y+"-07-01";book("Premiação","Premiação da liga ("+pos+"º)",Math.max(10,130-pos*5)*1e6);
  for(const k of Object.keys(S.leagues))k==="BR"?genLeague(k,(y+1)+"-01-28",(y+1)+"-12-05"):genLeague(k,y+"-08-14",(y+1)+"-05-28");
  ["Real Betis","Mainz"].forEach((t,i)=>mk("AM",i+1,y+"-08-0"+(i*5+2),ME,t));
  news(`Temporada ${y}/${y+1}. Campeão inglês: ${champ}. Você terminou em ${pos}º.${leaving.length?" Saíram por fim de contrato: "+leaving.map(p=>p.name).join(", ")+".":""}`);
@@ -480,7 +503,9 @@ auto:()=>{S.auto=S.auto===false;save(true);render();toast(S.auto?"Salvamento aut
 savenow:()=>{save(true);toast(dirty?"Não foi possível salvar. Exporte o save.":"Tudo salvo ✓")},
 tab:v=>{tab=v;editTr=editInv=null;render();scrollTo(0,0)},view:v=>{view=v;render()},fper:v=>{fper=v;render()},
 saverec:()=>{for(const k in RECN)S.rec[k]=Math.max(0,+$("r_"+k).value||0);save();render();toast("Valores salvos.")},
-savefin:()=>{const sg=+$("f_t").value,v=sg*Math.abs(+$("f_v").value||0),c=$("f_c").value,d=$("f_d").value.trim()||"Lançamento manual";if(!v)return toast("Digite o valor.");
+savefin:()=>{const sg=+$("f_t").value,v=sg*Math.abs(+$("f_v").value||0),d=$("f_d").value.trim()||"Lançamento manual";let c=$("f_c").value;
+ if(c==="__nova"){const n=$("f_n").value.trim();if(!n||n==="__nova")return toast("Escreva o nome da categoria.");c=[...CATIN,...CATOUT,...S.fin.map(x=>x.cat)].find(x=>x.toLowerCase()===n.toLowerCase())||n}
+ if(!v)return toast("Digite o valor.");
  const e=editFin!==null&&S.fin.find(x=>x.id===editFin);if(e){if(!e.nb)S.bal+=v-e.v;Object.assign(e,{cat:c,desc:d,v})}else book(c,d,v);editFin=null;save();render();toast("Lançamento salvo.")},
 editfin:v=>{editFin=+v;render();$("finform").scrollIntoView({block:"center"})},cancelfin:()=>{editFin=null;render()},
 delfin:v=>ask("Excluir este lançamento?",()=>{const e=S.fin.find(x=>x.id===+v);if(!e.nb)S.bal-=e.v;S.fin=S.fin.filter(x=>x!==e);editFin=null;save();render()}),
@@ -563,7 +588,7 @@ reset1:()=>ask("Voltar a tabela de "+compName(tcomp)+" ao ponto de partida? Suas
 newleague:()=>sheet(`<div class="card pad"><label>Nome da liga<input id="l_n"></label><label>Times (um por linha, pelo menos 4)<textarea id="l_t" rows="10"></textarea></label><div class="acts"><button class="btn" data-a="donewleague">Criar</button></div></div>`),
 donewleague:()=>{const n=$("l_n").value.trim(),t=[...new Set($("l_t").value.split("\n").map(x=>x.trim()).filter(Boolean))];if(!n||t.length<4)return toast("Informe o nome e 4 times ou mais.");
  const k="C"+Date.now();S.leagues[k]={n,teams:t};t.forEach(x=>S.str[x]=S.str[x]||70);genLeague(k,S.date,addDays(S.date,150));tcomp=k;save();render();close()},
-club:()=>{S.coach=$("c_coach").value.trim()||S.coach;S.formation=$("c_form").value;S.bal=+$("c_bal").value||0;S.wbudget=+$("c_wb").value||S.wbudget;save();render();toast("Salvo.")},
+club:()=>{const nc=$("c_coach").value.trim()||S.coach;if(nc!==S.coach){played_().forEach(m=>{if(!m.tec)m.tec=S.coach});S.coach=nc}S.formation=$("c_form").value;S.bal=+$("c_bal").value||0;S.wbudget=+$("c_wb").value||S.wbudget;save();render();toast("Salvo.")},
 export:()=>{const j=JSON.stringify(S);sheet(`<div class="card pad">Baixe o arquivo ou copie o texto.<div class="acts"><a class="btn" download="save-bournemouth.json" href="${URL.createObjectURL(new Blob([j],{type:"application/json"}))}" style="text-decoration:none">Baixar arquivo</a></div><textarea rows="6" readonly>${esc(j)}</textarea></div>`)},
 import:()=>sheet(`<div class="card pad"><label>Arquivo do save<input type="file" id="i_f" accept=".json,application/json"></label><label>ou cole o texto<textarea id="i_t" rows="6"></textarea></label><div class="acts"><button class="btn" data-a="doimport">Carregar</button></div></div>`),
 doimport:async()=>{try{const f=$("i_f").files[0],o=JSON.parse(f?await f.text():$("i_t").value);if(!o.squad||!o.matches||!o.leagues)throw 0;S=o;restoreAlias();migrate();save(true);close();render();toast("Save carregado.")}catch(e){toast("Save inválido.")}},
@@ -581,6 +606,8 @@ function migrate(){S.matches.forEach(m=>{if(m.real&&m.hs!==null)m.done=1});initF
  for(const code in S.leagues){const all=S.matches;S.matches=others;const D=delta(code);S.matches=all;
   for(const t in D){const b=S.tb[code]?.[t]||[0,0,0,0,0,0,0];(S.tb[code]=S.tb[code]||{})[t]=b.map((n,i)=>n+(D[t][i]||0))}}
  S.matches=S.matches.filter(m=>mine(m)&&!(m.c==="EL"&&m.ko));S.v=2;cups()}
+/* mostra o campo de texto quando escolhe escrever uma categoria */
+document.addEventListener("change",e=>{if(e.target.id!=="f_c")return;const on=e.target.value==="__nova";$("f_nw").style.display=on?"block":"none";if(on)$("f_n").focus()});
 /* aplica na hora o que for alterado nos formulários */
 document.addEventListener("change",e=>{if(S.auto===false)return;const el=e.target,id=el.id||"";
  if(id.startsWith("p_")&&!$("p_fee")){const p=S.squad.find(x=>x.id===cur);if(!p)return;readP(p);$("vh").textContent="valor "+money(value(p));$("p_pot").value=p.pot;$("sb").querySelector('[data-a="sell"]').textContent="Vender por "+money(value(p));save();render()}
